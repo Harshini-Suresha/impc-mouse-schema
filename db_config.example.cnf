@@ -6,4 +6,4 @@ host=127.0.0.1
 port=3306
 
 [impc]
-database=IMPC_Group11
+database=IMPC_impc_mouse_schema

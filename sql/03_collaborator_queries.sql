@@ -1,10 +1,10 @@
 -- =============================================================================
--- IMPC_Group11 : queries for the collaborator's genotypes of interest
+-- IMPC_impc-mouse-schema : queries for the collaborator's genotypes of interest
 -- Genes supplied in group11_query_genes.csv: Cog2, Myof, Lpcat2b, Ifng, Tspyl2
--- Run:  mysql --defaults-extra-file=db_config.cnf IMPC_Group11 < sql/03_collaborator_queries.sql
+-- Run:  mysql --defaults-extra-file=db_config.cnf IMPC_impc-mouse-schema < sql/03_collaborator_queries.sql
 -- To query other genes, edit the list in the first statement only.
 -- =============================================================================
-USE IMPC_Group11;
+USE IMPC_impc-mouse-schema;
 
 DROP TEMPORARY TABLE IF EXISTS query_genes;
 CREATE TEMPORARY TABLE query_genes (gene_symbol VARCHAR(50) PRIMARY KEY);

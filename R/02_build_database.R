@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# Group 11 - build and populate the IMPC_Group11 MySQL database
+# impc-mouse-schema - build and populate the IMPC_impc-mouse-schema MySQL database
 # Requires: clean_data/clean_tables.rds (from R/01_clean_data.R) and a MySQL
 # option file with credentials (default: db_config.cnf, section [client]).
 # Usage:  Rscript R/02_build_database.R [path/to/option_file.cnf]

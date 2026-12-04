@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# Group 11 - multi-panel report figures (journal style).
+# impc-mouse-schema - multi-panel report figures (journal style).
 # Reads the cleaned tables (identical to the database contents, verified by
 # R/02_build_database.R). Writes vector PDF and 600 dpi PNG to
 # results/figures/report/. Figure legends: results/figures/report/FIGURE_LEGENDS.md
@@ -99,7 +99,7 @@ p1c <- ggplot(f3, aes(rows, table, fill = domain)) +
   geom_text(aes(x = rows * 1.25, label = comma(rows)), hjust = 0, size = TXT) +
   scale_x_log10(labels = label_number(scale_cut = cut_short_scale()), expand = expansion(mult = c(0, 0.15))) +
   scale_fill_manual(values = CAT[1:5], name = "Schema domain") +
-  labs(title = sprintf("IMPC_Group11 database: 26 tables, %s rows", comma(sum(f3$rows))),
+  labs(title = sprintf("IMPC_impc-mouse-schema database: 26 tables, %s rows", comma(sum(f3$rows))),
        x = "Rows per table (log scale)", y = NULL) + th +
   theme(legend.position = c(0.78, 0.2), axis.text.y = element_text(family = "Courier", size = 6.5))
 fig1 <- (p1a | p1b) / p1c + plot_layout(heights = c(1, 1.15))
@@ -350,7 +350,7 @@ p7 <- ggplot() + xlim(0, 1.02) + ylim(0, 1) + theme_void() +
   box(X3, 0.45, sprintf("%s mouse genes kept\n(%s without homolog excluded)", comma(mouse_ens), comma(57380))) +
   box(X3, 0.30, sprintf("%s linked to MGI genes\n(exact symbol match)", comma(nrow(t$gene_ensembl_xref)))) +
   arr(X3, 0.857, X3, 0.793) + arr(X3, 0.707, X3, 0.643) + arr(X3, 0.557, X3, 0.493) + arr(X3, 0.407, X3, 0.343) +
-  box(0.5, 0.09, sprintf("IMPC_Group11 MySQL database\n26 normalised tables, %s rows, 4 views; dump restored and row counts verified",
+  box(0.5, 0.09, sprintf("IMPC_impc-mouse-schema MySQL database\n26 normalised tables, %s rows, 4 views; dump restored and row counts verified",
                          comma(sum(sapply(t, nrow)))), w = 0.72, h = 0.1, fill = "#e3edf9", bold = TRUE) +
   arr(X1, 0.257, 0.36, 0.142) + arr(X2, 0.257, X2, 0.142) + arr(X3, 0.257, 0.70, 0.142)
 ggsave(file.path(OUT, "Figure7_processing_flow.pdf"), p7, width = FULL, height = 150 * MM, device = pdf, useDingbats = FALSE)

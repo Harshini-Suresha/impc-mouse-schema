@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 9.7.2, for macos15 (arm64)
 --
--- Host: 127.0.0.1    Database: IMPC_Group11
+-- Host: 127.0.0.1    Database: IMPC_impc-mouse-schema
 -- ------------------------------------------------------
 -- Server version	9.7.2
 
@@ -16,12 +16,12 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Current Database: `IMPC_Group11`
+-- Current Database: `IMPC_impc-mouse-schema`
 --
 
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `IMPC_Group11` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `IMPC_impc-mouse-schema` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 
-USE `IMPC_Group11`;
+USE `IMPC_impc-mouse-schema`;
 
 --
 -- Table structure for table `allele`
@@ -876,14 +876,14 @@ SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = @saved_cs_client;
 
 --
--- Dumping routines for database 'IMPC_Group11'
+-- Dumping routines for database 'IMPC_impc-mouse-schema'
 --
 
 --
--- Current Database: `IMPC_Group11`
+-- Current Database: `IMPC_impc-mouse-schema`
 --
 
-USE `IMPC_Group11`;
+USE `IMPC_impc-mouse-schema`;
 
 --
 -- Final view structure for view `v_analysis_fdr`

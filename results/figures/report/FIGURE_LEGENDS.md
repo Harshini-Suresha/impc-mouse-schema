@@ -1,6 +1,6 @@
 # Figure legends
 
-Figures are produced by `R/05_report_figures.R` from the cleaned tables loaded into `IMPC_Group11`. Each is supplied as a vector PDF and a 600 dpi PNG at 183 mm (double-column) width. Gene symbols are italicised. *P* values are the nominal IMPC statistical outputs, and repeat analyses with identical content (`content_duplicate_of` not NULL) are excluded throughout.
+Figures are produced by `R/05_report_figures.R` from the cleaned tables loaded into `IMPC_impc-mouse-schema`. Each is supplied as a vector PDF and a 600 dpi PNG at 183 mm (double-column) width. Gene symbols are italicised. *P* values are the nominal IMPC statistical outputs, and repeat analyses with identical content (`content_duplicate_of` not NULL) are excluded throughout.
 
 **Figure 1. Data cleaning and database contents.**
 (A) Values corrected by the cleaning pipeline, by field (59,519 corrections in total; each is recorded in `data_cleaning_log` with its original value, corrected value and the rule applied).
@@ -28,7 +28,7 @@ Each gene tested in at least four parameter groups (n = 1,928) is described by i
 (B) Per-gene share of tests with *P* < 0.05 for knockouts with at least five tests, split by whether the human ortholog has a Disease Ontology (DO) annotation (two-sided Wilcoxon rank-sum test).
 (C) lacZ reporter call per knockout gene and tissue (the most frequent call per gene after vocabulary cleaning). Tissues are ordered by the share of genes with expression.
 
-**Figure 7. Data-processing workflow.** The three source streams (experimental analyses, the IMPC parameter/procedure references with the Disease Ontology report, and the bespoke Ensembl homology export), the cleaning and reshaping steps applied to each, and the record counts at each stage, ending in the IMPC_Group11 MySQL database.
+**Figure 7. Data-processing workflow.** The three source streams (experimental analyses, the IMPC parameter/procedure references with the Disease Ontology report, and the bespoke Ensembl homology export), the cleaning and reshaping steps applied to each, and the record counts at each stage, ending in the IMPC_impc-mouse-schema MySQL database.
 
 **Figure 8. Parameter groups in depth.**
 (A) UpSet plot of the 14 most frequent group-membership combinations among parameters in the data. Bars give the number of parameters; filled dots joined by lines show which groups a combination contains; * marks the three groups required by the brief.

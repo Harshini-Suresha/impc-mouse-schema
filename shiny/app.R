@@ -1,5 +1,5 @@
 # =============================================================================
-# IMPC Group 11 - Phenotype Explorer (RShiny dashboard)
+# IMPC impc-mouse-schema - Phenotype Explorer (RShiny dashboard)
 #   1. Gene -> phenotypes : every phenotype score for one knockout (PheWAS-style)
 #   2. Phenotype -> genes : every knockout score for one phenotype
 #   3. Interactive clusters: genes with similar phenotype profiles
@@ -222,8 +222,8 @@ N_PARAMS_UI <- format(nrow(PARAMS), big.mark = ",")
 N_ANALYSES_UI <- format(sum(GENES$n_tests), big.mark = ",")
 
 ui <- page_navbar(id = "nav",
-  title = tags$span(tags$span("IMPC", style = "color:#b01e28;font-weight:700"), " Group 11"),
-  window_title = "IMPC Group 11 · Mouse Phenotype Atlas", fillable = FALSE, navbar_options = navbar_options(bg = "#ffffff", theme = "light"),
+  title = tags$span(tags$span("IMPC", style = "color:#b01e28;font-weight:700"), " impc-mouse-schema"),
+  window_title = "IMPC impc-mouse-schema · Mouse Phenotype Atlas", fillable = FALSE, navbar_options = navbar_options(bg = "#ffffff", theme = "light"),
   theme = bs_theme(version = 5, bg = "#ffffff", fg = COL$ink, primary = "#0d3b66", secondary = COL$ink2,
                    danger = "#b01e28", base_font = font_collection("Source Sans 3", "Helvetica Neue", "Arial", "sans-serif"),
                    "border-radius" = "4px", "input-border-color" = "#cfd6df") |> bs_add_rules(CSS),
@@ -233,18 +233,18 @@ ui <- page_navbar(id = "nav",
     div(class = "masthead",
       div(class = "masthead-left",
         span(class = "masthead-mark"),
-        span(class = "masthead-kicker", "IMPC \u00b7 Group 11"),
+        span(class = "masthead-kicker", "IMPC \u00b7 impc-mouse-schema"),
         span(class = "masthead-sep"),
         span(class = "masthead-sub", paste0("Mouse phenotype atlas \u00b7 Data release ", RELEASE))),
       div(class = "masthead-right",
         div(class = "masthead-status", span(class = "dot"), textOutput("source_label", inline = TRUE)),
-        tags$a(href = "https://github.com/Harshini-Suresha/IMPC-Group11-Data-Management", target = "_blank", "Source")))),
+        tags$a(href = "https://github.com/Harshini-Suresha/IMPC-impc-mouse-schema-Data-Management", target = "_blank", "Source")))),
   footer = div(class = "app-footer",
-    div(tags$b("IMPC Group 11 \u00b7 Mouse Phenotype Atlas"), " \u00b7 Data release ", RELEASE,
+    div(tags$b("IMPC impc-mouse-schema \u00b7 Mouse Phenotype Atlas"), " \u00b7 Data release ", RELEASE,
         " \u00b7 7BBG1003 Data Cleaning and Data Management"),
     div("Built with R Shiny, MySQL and Plotly \u00b7 ",
         tags$a(href = "?tab=about", "Methods, caveats and citation"), " \u00b7 ",
-        tags$a(href = "https://github.com/Harshini-Suresha/IMPC-Group11-Data-Management", target = "_blank", "Source code"))),
+        tags$a(href = "https://github.com/Harshini-Suresha/IMPC-impc-mouse-schema-Data-Management", target = "_blank", "Source code"))),
 
 
   # --------------------------------------------------------------- overview --
@@ -253,7 +253,7 @@ ui <- page_navbar(id = "nav",
       div(class = "hero",
           div(class = "hero-kicker", paste0("Phenotype evidence atlas \u00b7 Data release ", RELEASE)),
           h2("A phenotype atlas of mouse knockouts"),
-          p("Curated IMPC pre-analysed phenotyping results for Group 11, held in the normalised MySQL database IMPC_Group11.
+          p("Curated IMPC pre-analysed phenotyping results for impc-mouse-schema, held in the normalised MySQL database IMPC_impc-mouse-schema.
              Every analysis tests whether a knockout changes a phenotype relative to wild-type mice. The views below summarise
              the evidence base, the strongest signals and the robustness of those signals after false-discovery control."),
           div(class = "hero-meta",
@@ -569,11 +569,11 @@ ui <- page_navbar(id = "nav",
       div(class = "hero",
           div(class = "hero-kicker", paste0("Methods, provenance and citation \u00b7 Data release ", RELEASE)),
           h2("About the Mouse Phenotype Atlas"),
-          p("An interactive view of the IMPC_Group11 MySQL database, built for the collaborator to explore which phenotypes
+          p("An interactive view of the IMPC_impc-mouse-schema MySQL database, built for the collaborator to explore which phenotypes
              each knockout affects, which knockouts affect each phenotype, and how genes group by phenotype profile."),
           div(class = "steps", span(class = "step", "28,670 TRE files"), span(class = "step arrow", "\u2192"),
               span(class = "step", "R cleaning pipeline"), span(class = "step arrow", "\u2192"),
-              span(class = "step", "MySQL IMPC_Group11"), span(class = "step arrow", "\u2192"),
+              span(class = "step", "MySQL IMPC_impc-mouse-schema"), span(class = "step arrow", "\u2192"),
                span(class = "step", "Parameterised SQL"), span(class = "step arrow", "\u2192"), span(class = "step", "This dashboard"))),
        div(class = "kpi-row six", stat("Knockout genes", "a_genes"), stat("Phenotypes", "a_params"),
            stat("Analyses", "a_analyses"), stat("Parameter groups", "a_groups"),
@@ -601,10 +601,10 @@ ui <- page_navbar(id = "nav",
                     tags$li("254 P values reported as 0 are capped for display"),
                     tags$li("Gene\u2013feature matrices are sparse; clustering defaults to parameter groups"))),
         div(class = "about-card", h4("Citation and source"),
-            p(tags$b("Cite as: "), "IMPC Group 11 (2026). Mouse Phenotype Atlas: IMPC knockout phenotype evidence. Data release ",
+            p(tags$b("Cite as: "), "IMPC impc-mouse-schema (2026). Mouse Phenotype Atlas: IMPC knockout phenotype evidence. Data release ",
               RELEASE, ". 7BBG1003 Data Cleaning and Data Management."),
-            p(style = "margin-top:.45rem", tags$a(href = "https://github.com/Harshini-Suresha/IMPC-Group11-Data-Management",
-              target = "_blank", "github.com/Harshini-Suresha/IMPC-Group11-Data-Management")),
+            p(style = "margin-top:.45rem", tags$a(href = "https://github.com/Harshini-Suresha/IMPC-impc-mouse-schema-Data-Management",
+              target = "_blank", "github.com/Harshini-Suresha/IMPC-impc-mouse-schema-Data-Management")),
             p(style = "margin-top:.4rem", "Run with shiny::runApp(\"shiny\") from the repository root. Version 1.0."))))))))
 
 # =============================================================================
@@ -1448,7 +1448,7 @@ server <- function(input, output, session) {
                      ".kpi b{font-family:Georgia,serif;font-size:22px;color:#0f1f33;display:block;margin-bottom:2px}",
                      ".note{font-size:11.5px;color:#6a7a8c;border-top:1px solid #d8dee7;margin-top:30px;padding-top:10px}",
                      "</style></head><body>",
-                     "<div class='kicker'>IMPC Group 11 \u00b7 Mouse Phenotype Atlas \u00b7 Data release ", RELEASE, "</div>",
+                     "<div class='kicker'>IMPC impc-mouse-schema \u00b7 Mouse Phenotype Atlas \u00b7 Data release ", RELEASE, "</div>",
                      "<h1>", html_escape(r$symbol), " knockout phenotype report</h1>",
                      "<p class='lede'>Pre-analysed IMPC phenotyping results, Disease Ontology links and homolog records for the selected knockout.</p>",
                      "<div class='summary'><div class='kpi'><b>", nrow(x),
@@ -1460,9 +1460,9 @@ server <- function(input, output, session) {
                      "<h2>Top phenotype results</h2>", table_html(top),
                      "<h2>Disease Ontology links</h2>", table_html(disease),
                      "<h2>Homology</h2>", table_html(homology),
-                     "<p class='note'>Generated from the IMPC Group 11 dashboard (data release ", RELEASE,
+                     "<p class='note'>Generated from the IMPC impc-mouse-schema dashboard (data release ", RELEASE,
                      "). Nominal P values are uncorrected; BH q values are Benjamini\u2013Hochberg adjusted across the full analysis set. ",
-                     "Source: github.com/Harshini-Suresha/IMPC-Group11-Data-Management.</p></body></html>")
+                     "Source: github.com/Harshini-Suresha/IMPC-impc-mouse-schema-Data-Management.</p></body></html>")
       writeLines(html, file, useBytes = TRUE)
     })
 

@@ -1,7 +1,7 @@
-# IMPC Group 11: data cleaning, MySQL database and RShiny dashboard
+# IMPC impc-mouse-schema: data cleaning, MySQL database and RShiny dashboard
 
-Coursework for **7BBG1003 Data Cleaning and Data Management** (Group 11).
-Database name: **`IMPC_Group11`**
+Coursework for **7BBG1003 Data Cleaning and Data Management** (impc-mouse-schema).
+Database name: **`IMPC_impc-mouse-schema`**
 
 This repository turns the IMPC pre-analysed phenotyping files egressed from the King's TRE into:
 
@@ -24,7 +24,7 @@ This repository turns the IMPC pre-analysed phenotyping files egressed from the 
 | `sql/01_schema.sql` | DDL: tables, primary/foreign keys, CHECK constraints, indexes |
 | `sql/02_views.sql` | Views for collaborators and the dashboard, including `v_analysis_fdr` (Benjamini–Hochberg q-values computed in SQL with window functions) |
 | `sql/03_collaborator_queries.sql` | Queries for the genes of interest |
-| `database/IMPC_Group11_dump.sql` | **Full database backup (mysqldump)** |
+| `database/IMPC_impc-mouse-schema_dump.sql` | **Full database backup (mysqldump)** |
 | `shiny/` | RShiny app (`app.R`, `R/plots.R`, `R/data_access.R`, `data/dashboard_snapshot.rds`) |
 | `clean_data/` | Cleaned tables (TSV), cleaning log and validation reports |
 | `results/` | Query results (CSV) and figures (PNG) |
@@ -33,7 +33,7 @@ This repository turns the IMPC pre-analysed phenotyping files egressed from the 
 
 ## Quick start
 
-New to the app? Start with the [dashboard quickstart guide (PDF)](docs/Group11_Dashboard_Quickstart_Guide.pdf).
+New to the app? Start with the [dashboard quickstart guide (PDF)](docs/impc-mouse-schema_Dashboard_Quickstart_Guide.pdf).
 
 ### 1. Restore the database from the dump
 
@@ -42,7 +42,7 @@ mysql -u root -p < sql/00_create_db_user.sql
 ```
 
 ```bash
-mysql -u root -p < database/IMPC_Group11_dump.sql
+mysql -u root -p < database/IMPC_impc-mouse-schema_dump.sql
 ```
 
 Then copy `db_config.example.cnf` to `db_config.cnf` and fill in your credentials.
@@ -118,4 +118,4 @@ All ten figures and their legends are in [`results/figures/report/`](results/fig
 - 254 p-values are reported as exactly 0 (below numeric precision). The plots cap them for display.
 - Ensembl genes are linked to MGI genes by exact symbol match (6,757 links), because the homology export has no MGI identifiers.
 - Search, network and HTML-report tabs depend on gene–disease and homology extras; genes without a disease or homolog record still show phenotype results but no rows in those sections.
-- GitHub Actions smoke tests run against `shiny/data/dashboard_snapshot.rds`. The MySQL-backed path was verified locally against `database/IMPC_Group11_dump.sql`, but CI has no database configured.
+- GitHub Actions smoke tests run against `shiny/data/dashboard_snapshot.rds`. The MySQL-backed path was verified locally against `database/IMPC_impc-mouse-schema_dump.sql`, but CI has no database configured.

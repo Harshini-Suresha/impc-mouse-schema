@@ -1,5 +1,5 @@
 # =============================================================================
-# Data access layer for the IMPC Group 11 dashboard.
+# Data access layer for the IMPC impc-mouse-schema dashboard.
 # Uses parameterised queries against the MySQL database when available and
 # falls back to a bundled snapshot (data/dashboard_snapshot.rds) otherwise, so
 # the app can always be launched from the GitHub repository.
@@ -26,7 +26,7 @@ open_data_source <- function() {
   snap <- snap[file.exists(snap)][1]
   if (is.na(snap)) stop("No database connection and no snapshot found.")
   s <- readRDS(snap)
-  list(type = "snapshot", snap = s, label = "Offline snapshot of IMPC_Group11")
+  list(type = "snapshot", snap = s, label = "Offline snapshot of IMPC_impc-mouse-schema")
 }
 
 q <- function(ds, sql, params = NULL) {

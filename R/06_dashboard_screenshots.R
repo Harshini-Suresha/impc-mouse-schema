@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# Group 11 - screenshots of the running RShiny dashboard for the report.
+# impc-mouse-schema - screenshots of the running RShiny dashboard for the report.
 # Start the app first (shiny::runApp("shiny", port = 4011)), then run:
 #   Rscript R/06_dashboard_screenshots.R [http://localhost:4011]
 # Uses the dashboard's shareable links (?tab=...&gene=...).

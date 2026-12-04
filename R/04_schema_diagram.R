@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Draws the IMPC_Group11 entity-relationship diagram (docs/ER_diagram.png/.svg)
+# Draws the IMPC_impc-mouse-schema entity-relationship diagram (docs/ER_diagram.png/.svg)
 suppressPackageStartupMessages({ library(DiagrammeR); library(DiagrammeRsvg); library(rsvg) })
 
 col_port <- function(x) gsub("[^A-Za-z0-9_]", "", sub("^(PK|FK|PK,FK) ", "", x))

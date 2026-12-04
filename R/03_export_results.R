@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# Group 11 - export dashboard snapshot, collaborator query results and the
+# impc-mouse-schema - export dashboard snapshot, collaborator query results and the
 # report figures (same plotting code as the RShiny dashboard).
 # Usage: Rscript R/03_export_results.R [db_config.cnf]
 # =============================================================================

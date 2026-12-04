@@ -6,14 +6,14 @@ mysql_local/
 .Rhistory
 .DS_Store
 group11_data/
-Group11.zip
+impc-mouse-schema.zip
 cleaned_output/
 final_submission/*.rds
 clean_data/clean_tables.rds
 clean_data/raw_records_parsed.tsv
-Group11_Data_Cleaning_and_Validation_Final_Report_19Nov2026.docx
+impc-mouse-schema_Data_Cleaning_and_Validation_Final_Report_19Nov2026.docx
 report/*.docx~
 final_submission/
-/Group11_Final_Validation.R
+/impc-mouse-schema_Final_Validation.R
 /report/
 Rplots.pdf

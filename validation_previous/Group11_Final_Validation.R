@@ -1,5 +1,5 @@
 # Set project directory
-setwd("/scratch/grp/msc_appbio/Group11_Project/Group11")
+setwd("/scratch/grp/msc_appbio/impc-mouse-schema_Project/impc-mouse-schema")
 
 # Create output directories
 dir.create("cleaned_output", showWarnings = FALSE)
@@ -175,7 +175,7 @@ saveRDS(
 
 
 
-setwd("/scratch/grp/msc_appbio/Group11_Project/Group11")
+setwd("/scratch/grp/msc_appbio/impc-mouse-schema_Project/impc-mouse-schema")
 
 if (!exists("files") || !exists("raw_records")) {
   stop("The objects 'files' and 'raw_records' are missing. Run the initial import code first.")
@@ -379,7 +379,7 @@ cat("\nAll original source CSV files remain unchanged.\n")
 ###initial import, structural inspection and validation diagnostics. -- done
 
 
-setwd("/scratch/grp/msc_appbio/Group11_Project/Group11")
+setwd("/scratch/grp/msc_appbio/impc-mouse-schema_Project/impc-mouse-schema")
 
 # Load parameter descriptions
 parameter_description <- read.delim(
@@ -444,7 +444,7 @@ saveRDS(
 )
 
 
-setwd("/scratch/grp/msc_appbio/Group11_Project/Group11")
+setwd("/scratch/grp/msc_appbio/impc-mouse-schema_Project/impc-mouse-schema")
 
 # Import parameter descriptions
 parameter_description <- read.csv(
@@ -1140,7 +1140,7 @@ write.csv(
   row.names = FALSE
 )
 
-setwd("/scratch/grp/msc_appbio/Group11_Project/Group11")
+setwd("/scratch/grp/msc_appbio/impc-mouse-schema_Project/impc-mouse-schema")
 
 # Check alternative field names
 alternative_fields <- c("parameterName", "strainName")
@@ -6124,7 +6124,7 @@ stopifnot(
 # GROUP 11 - FINAL DATA CLEANING AND VALIDATION CHECK
 # ============================================================
 
-project_root <- "/scratch/grp/msc_appbio/Group11_Project/Group11"
+project_root <- "/scratch/grp/msc_appbio/impc-mouse-schema_Project/impc-mouse-schema"
 
 setwd(project_root)
 
@@ -6333,10 +6333,10 @@ print(
 )
 
 
-# 1. Inspect Group11.zip
+# 1. Inspect impc-mouse-schema.zip
 cat("GROUP11 ZIP CONTENTS\n")
 
-zip_contents <- unzip("Group11.zip", list = TRUE)
+zip_contents <- unzip("impc-mouse-schema.zip", list = TRUE)
 
 print(
   zip_contents[, c("Name", "Length")],
@@ -6354,7 +6354,7 @@ cat("Files in raw data archive:", nrow(raw_zip_contents), "\n")
 cat("\nEXISTING R SCRIPT\n")
 
 script_lines <- readLines(
-  "Group11_Final_Validation.R",
+  "impc-mouse-schema_Final_Validation.R",
   warn = FALSE
 )
 
@@ -6402,7 +6402,7 @@ cat(
 # GROUP 11 - FINAL SUBMISSION PACKAGING
 # ============================================================
 
-setwd("/scratch/grp/msc_appbio/Group11_Project/Group11")
+setwd("/scratch/grp/msc_appbio/impc-mouse-schema_Project/impc-mouse-schema")
 
 output_dir <- "final_submission"
 
@@ -6734,4 +6734,4 @@ write.csv(
 
 cat("Manifest updated. Files listed:", nrow(file_manifest), "\n")
 
-save.image("Group11_workspace_backup.RData")
+save.image("impc-mouse-schema_workspace_backup.RData")
