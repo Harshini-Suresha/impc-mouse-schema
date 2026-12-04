@@ -1,8 +1,3 @@
--- =============================================================================
--- Convenience views for collaborators and the RShiny dashboard
--- =============================================================================
-
--- Every analysis with all descriptive information resolved
 CREATE OR REPLACE VIEW v_analysis_full AS
 SELECT a.analysis_id,
        g.mgi_gene_id, g.gene_symbol,
@@ -25,7 +20,6 @@ LEFT JOIN life_stage ls ON ls.life_stage_id = a.life_stage_id
 LEFT JOIN parameter p  ON p.parameter_stable_id = a.parameter_stable_id
 LEFT JOIN `procedure` pr ON pr.procedure_id = p.procedure_id;
 
--- Parameters with their (possibly several) groups
 CREATE OR REPLACE VIEW v_parameter_groups AS
 SELECT p.parameter_stable_id, p.parameter_name,
        GROUP_CONCAT(pg.group_name ORDER BY pg.group_name SEPARATOR '; ') AS parameter_groups
@@ -34,7 +28,6 @@ LEFT JOIN parameter_group_member m ON m.parameter_stable_id = p.parameter_stable
 LEFT JOIN parameter_group pg ON pg.group_id = m.group_id
 GROUP BY p.parameter_stable_id, p.parameter_name;
 
--- Mouse gene -> human ortholog -> Disease Ontology terms
 CREATE OR REPLACE VIEW v_gene_disease AS
 SELECT g.mgi_gene_id, g.gene_symbol, h.hgnc_id, h.human_symbol, d.doid, d.disease_name,
        (SELECT COUNT(*) FROM disease_model_genotype dmg
@@ -45,7 +38,6 @@ JOIN human_gene h           ON h.hgnc_id = o.hgnc_id
 JOIN human_gene_disease hgd ON hgd.hgnc_id = h.hgnc_id
 JOIN disease d              ON d.doid = hgd.doid;
 
--- Mouse gene -> Ensembl homologs in other species (bespoke task)
 CREATE OR REPLACE VIEW v_gene_homology AS
 SELECT x.mgi_gene_id, g.gene_symbol, hm.mouse_ensembl_gene_id,
        sp.species_name, hm.homolog_ensembl_gene_id, eg.gene_name AS homolog_gene_name,
@@ -58,8 +50,7 @@ JOIN taxon tx         ON tx.taxon_id = hm.lca_taxon_id
 LEFT JOIN gene_ensembl_xref x ON x.ensembl_gene_id = hm.mouse_ensembl_gene_id
 LEFT JOIN gene g      ON g.mgi_gene_id = x.mgi_gene_id;
 
--- Benjamini-Hochberg false discovery rate (q-values) computed in SQL with window
--- functions: q_i = min_{j >= i} ( p_j * n / rank_j ), over unique analyses.
+
 CREATE OR REPLACE VIEW v_analysis_fdr AS
 WITH ranked AS (
   SELECT analysis_id, mgi_gene_id, parameter_stable_id, p_value,

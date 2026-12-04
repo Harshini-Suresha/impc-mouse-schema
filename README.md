@@ -54,11 +54,13 @@ install.packages(c("shiny", "bslib", "plotly", "DT", "data.table", "ggplot2", "D
 shiny::runApp("shiny")
 ```
 
-The dashboard has 13 tabs: Overview, Gene → phenotypes, Phenotype → genes, Interactive cluster explorer, Parameter groups, Disease & homology, Genes of interest, Gene comparison, Phenotype enrichment, Search & network, Gene HTML report, Data quality and About. It also includes side-by-side gene comparison, Fisher exact parameter-group enrichment tests with BH correction, global search with live suggestions/type filters/clickable results/result statistics/CSV export, an interactive gene–phenotype–disease network with phenotype detail and CSV export, and downloadable standalone HTML gene reports. Views can be opened directly with a link such as `http://localhost:4011/?tab=gene&gene=Tspyl2` or `?tab=phenotype&param=IMPC_DXA_007_001`.
+The dashboard has 13 tabs: Overview, Gene → phenotypes, Phenotype → genes, Interactive cluster explorer, Parameter groups, Disease & homology, Genes of interest, Gene comparison, Phenotype enrichment, Search & network, Gene HTML report, Data quality and About. It also includes side-by-side gene comparison, Fisher exact parameter-group enrichment tests with BH correction, global search with live suggestions/type filters/clickable results/result statistics/CSV export, an interactive gene–phenotype–disease network with phenotype detail and CSV export, and downloadable standalone HTML gene reports. The overview and key views carry publication-style figure notes, automatically derived key findings, a nominal-versus-FDR comparison, a nested discovery funnel, a benchmarked gene evidence fingerprint with phenotype-twins neighbour ranking, and a tiered top-signals table with identifier-preserving CSV export, so the evidence base and its robustness can be read at a glance.
+ Plotly SVG exports are stamped with the data release in the filename.
+ Views can be opened directly with a link such as `http://localhost:4011/?tab=gene&gene=Tspyl2` or `?tab=phenotype&param=IMPC_DXA_007_001`.
 
 ![Dashboard](results/figures/dashboard/dash_overview.png)
 
-If `db_config.cnf` (or the file named by the `IMPC_DB_CNF` environment variable) connects to the database, the app runs parameterised SQL against MySQL. Otherwise it falls back to `shiny/data/dashboard_snapshot.rds`, an export of the same database, so it always launches straight from a clone of the repository. The data source in use is shown under the navigation bar.
+If `db_config.cnf` (or the file named by the `IMPC_DB_CNF` environment variable) connects to the database, the app runs parameterised SQL against MySQL. Otherwise it falls back to `shiny/data/dashboard_snapshot.rds`, an export of the same database, so it always launches straight from a clone of the repository. The active data source is shown in the running header above the navigation bar.
 
 ### 3. Rebuild everything from the raw files
 

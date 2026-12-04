@@ -36,15 +36,16 @@ search_suggestions <- search_suggestions[order(names(search_suggestions))]
 # ---- visual identity: saturated, publication-grade scientific palette --------
 # Categorical: Okabe-Ito (colour-vision safe); sequential: viridis; accent
 # gradient: plasma. Deep blue + red brand accents on flat white surfaces.
-COL <- list(ink = "#14213d", ink2 = "#3f4f66", navy = "#0039a6", sig = "#d55e00", ns = "#0072b2",
-            hl = "#cc79a7", grid = "#e6ebf2", page = "#f2f5f9", teal = "#009e73", green = "#009e73",
+COL <- list(ink = "#0f1f33", ink2 = "#4a5b6e", navy = "#0d3b66", sig = "#d55e00", ns = "#0072b2",
+            hl = "#cc79a7", grid = "#e6eaf0", page = "#f3f5f7", teal = "#009e73", green = "#009e73",
             amber = "#e69f00", coral = "#d55e00", pink = "#cc79a7", violet = "#7b3294", sky = "#56b4e9",
-            line = "#c9d3e0", red = "#cc0000")
+            line = "#c3ccd8", red = "#b01e28")
 OI <- c("#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#f0e442")
 SEQ <- list(c(0, "#440154"), c(0.14, "#3e4a89"), c(0.28, "#31688e"), c(0.43, "#26828e"),
             c(0.57, "#1f9e89"), c(0.71, "#35b779"), c(0.86, "#b4de2c"), c(1, "#fde725"))
 HOT <- list(c(0, "#0d0887"), c(0.4, "#7e03a8"), c(0.75, "#cc4778"), c(1, "#f89441"))
 FONT <- "'Source Sans 3', 'Helvetica Neue', Arial, sans-serif"
+RELEASE <- format(Sys.Date(), "%Y.%m")
 ramp_cols <- function(v, pal = OI) {
   if (!length(v)) return(character(0))
   r <- colorRampPalette(pal)(101); span <- max(v) - min(v)
@@ -59,10 +60,13 @@ axis_style <- function(title = NULL, ...) list(title = list(text = title, font =
   gridcolor = COL$grid, zeroline = FALSE, tickfont = list(size = 12, color = COL$ink), automargin = TRUE, ...)
 finish <- function(p, ...) p |>
   layout(font = list(family = FONT, size = 12, color = COL$ink), paper_bgcolor = "#ffffff", plot_bgcolor = "#ffffff",
-         hoverlabel = list(bgcolor = "#ffffff", bordercolor = "#c9d6f2", font = list(family = FONT, size = 12, color = COL$ink)),
-         margin = list(l = 10, r = 20, t = 10, b = 10), ...) |>
-  config(displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d", "autoScale2d"),
-         toImageButtonOptions = list(format = "svg", filename = "impc_group11_plot"))
+         hovermode = "closest",
+         hoverlabel = list(bgcolor = "#ffffff", bordercolor = "#c3ccd8", font = list(family = FONT, size = 12, color = COL$ink)),
+         margin = list(l = 10, r = 20, t = 16, b = 10), ...) |>
+  config(displaylogo = FALSE, responsive = TRUE,
+         modeBarButtonsToRemove = c("lasso2d", "select2d", "autoScale2d", "sendDataToCloud"),
+         toImageButtonOptions = list(format = "svg", filename = sprintf("impc_group11_%s_plot", RELEASE),
+                                     width = 2200, height = 1500, scale = 2))
 
 stat <- function(label, value_id, note = NULL) div(class = "kpi",
   div(class = "kpi-label", label), div(class = "kpi-value", textOutput(value_id, inline = TRUE)),
@@ -72,84 +76,134 @@ thr_input <- function(id, fdr = FALSE) selectInput(id, "Significance threshold",
   c(if (fdr) c("FDR q < 0.05 (Benjamini-Hochberg)" = "fdr"), "P < 0.05" = 0.05, "P < 0.01" = 0.01, "P < 0.001" = 0.001, "P < 1e-4" = 1e-4, "P < 1e-6" = 1e-6), selected = 0.05)
 
 CSS <- "
-body{background:#f2f5f9;font-size:15px;color:#14213d}
+body{background:#f3f5f7;font-family:'Source Sans 3','Helvetica Neue',Arial,sans-serif;font-size:14.5px;color:#0f1f33;-webkit-font-smoothing:antialiased}
 .bslib-page-navbar,.tab-content,.tab-pane{background:transparent}
-a{color:#0039a6}
-.navbar{box-shadow:0 1px 3px rgba(20,33,61,.06)!important;background:#ffffff!important;border-bottom:1px solid #d9e1ec!important;border-top:4px solid #0039a6;padding-top:0;padding-bottom:0}
-.navbar-brand{font-weight:700;letter-spacing:.01em;color:#14213d!important;font-size:1.15rem}
-.navbar .nav-link{color:#3f4f66!important;font-weight:600;font-size:.92rem;padding:1rem .9rem!important;border-bottom:3px solid transparent}
-.navbar .nav-link:hover{color:#0039a6!important}
-.navbar .nav-link.active{color:#14213d!important;border-bottom:3px solid #cc0000}
-.hero{background:#ffffff;border:1px solid #d9e1ec;border-left:6px solid #0039a6;border-radius:8px;padding:1.4rem 1.6rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(20,33,61,.05)}
-.hero h2{font-size:1.5rem;font-weight:800;color:#14213d;margin:0 0 .4rem}
-.hero p{color:#3f4f66;margin:0;max-width:880px}
+a{color:#0d3b66;text-underline-offset:2px}
+/* ---- journal-style running head ------------------------------------------ */
+.masthead{background:#0b1e35;color:#e8eef6;padding:.46rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.69rem;letter-spacing:.075em;text-transform:uppercase;font-weight:600}
+.masthead-left,.masthead-right{display:flex;align-items:center;gap:.65rem;min-width:0}
+.masthead-kicker{color:#fff;font-weight:700;white-space:nowrap}
+.masthead-mark{width:8px;height:8px;background:#c8102e;display:inline-block;flex:0 0 8px}
+.masthead-sep{width:1px;height:11px;background:#40526a;flex:0 0 1px}
+.masthead-sub{color:#9fb0c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:.02em;font-weight:400}
+.masthead-status{display:flex;align-items:center;gap:.45rem;white-space:nowrap;color:#b9c7d8;text-transform:none;letter-spacing:.02em;font-weight:400;min-width:0;overflow:hidden}
+.masthead-status .dot{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.16);flex:0 0 6px}
+.masthead-status span{overflow:hidden;text-overflow:ellipsis}
+.masthead a{color:#dbe5f0;text-decoration:none;border-bottom:1px solid #53677f;white-space:nowrap}
+.masthead a:hover{color:#fff;border-color:#c8102e}
+/* ---- navigation ----------------------------------------------------------- */
+.navbar{box-shadow:none!important;background:#fff!important;border-bottom:1px solid #d8dee7!important;border-top:none;padding-top:.12rem;padding-bottom:0}
+.navbar-brand{font-family:'Source Serif 4',Georgia,serif;font-weight:700;letter-spacing:0;color:#0f1f33!important;font-size:1.17rem;padding-top:.52rem;padding-bottom:.52rem}
+.navbar .navbar-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.08rem}
+.navbar .navbar-nav::-webkit-scrollbar{display:none}
+.navbar .nav-link{color:#4a5b6e!important;font-weight:600;font-size:.79rem;letter-spacing:.012em;padding:.78rem .5rem!important;white-space:nowrap;position:relative;border-bottom:none}
+.navbar .nav-link:hover{color:#0d3b66!important}
+.navbar .nav-link.active{color:#0f1f33!important}
+.navbar .nav-link.active::after{content:'';position:absolute;left:.5rem;right:.5rem;bottom:0;height:2px;background:#b01e28}
+/* ---- page and hero -------------------------------------------------------- */
+.page{padding:1.2rem 1.5rem 1.8rem;max-width:1580px;margin:0 auto}
+.hero{background:#fff;border:1px solid #d8dee7;border-top:3px solid #0d3b66;border-radius:5px;padding:1.35rem 1.5rem 1.15rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(15,31,51,.04)}
+.hero-kicker{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#b01e28;font-weight:700;margin-bottom:.35rem}
+.hero h2{font-family:'Source Serif 4',Georgia,serif;font-size:1.62rem;font-weight:700;color:#0f1f33;margin:0 0 .35rem;line-height:1.2}
+.hero p{color:#4a5b6e;margin:0;max-width:940px;font-size:.92rem;line-height:1.5}
+.hero-meta{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.9rem}
+.meta-chip{display:inline-flex;align-items:center;gap:.4rem;background:#f7f8fa;border:1px solid #e1e6ec;border-radius:3px;padding:.24rem .55rem;font-size:.73rem;color:#3c4d60;font-weight:600}
+.meta-chip b{color:#0f1f33;font-weight:700}
+.meta-chip::before{content:'';width:5px;height:5px;border-radius:50%;background:#0d3b66;display:inline-block;flex:0 0 5px}
+.meta-chip:nth-child(2)::before{background:#b01e28}.meta-chip:nth-child(3)::before{background:#0f766e}.meta-chip:nth-child(4)::before{background:#b58900}
+/* ---- KPI strip ------------------------------------------------------------ */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));background:#fff;border:1px solid #d8dee7;border-radius:5px;overflow:hidden;margin-bottom:1rem;box-shadow:0 1px 2px rgba(15,31,51,.04)}
 .kpi-row.six{grid-template-columns:repeat(6,1fr)}
-.page{padding:1rem 1.2rem}
-.card{background:#fff;border:1px solid #d9e1ec;border-top:3px solid #0039a6;border-radius:8px;box-shadow:0 1px 3px rgba(20,33,61,.05)}
-.card:nth-child(even){border-top-color:#cc0000}
-.card-header{background:#fff;font-weight:700;font-size:1rem;color:#14213d;border-bottom:1px solid #e6ebf2;padding:.75rem 1rem}
-.card-header .sub{font-weight:500;color:#5b6b80;font-size:.88rem;margin-left:.5rem}
-.bslib-sidebar-layout>.sidebar{background:#fff;border-right:1px solid #d9e1ec}
-.sidebar .control-label,.sidebar label{font-weight:600;font-size:.85rem;color:#14213d}
-.form-control:focus,.form-select:focus{border-color:#0039a6;box-shadow:0 0 0 .2rem rgba(0,57,166,.14)}
-.section-title{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#0039a6;font-weight:700;margin:.4rem 0 .6rem}
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #d9e1ec;border-radius:8px;overflow:hidden;margin-bottom:1rem;box-shadow:0 1px 3px rgba(20,33,61,.05)}
-.kpi{padding:.9rem 1.1rem;border-right:1px solid #e6ebf2;border-top:4px solid #0039a6}
+.kpi{padding:.82rem 1rem .86rem;border-right:1px solid #e6eaf0;border-top:2px solid #0d3b66}
 .kpi:last-child{border-right:none}
-.kpi:nth-child(6n+1){border-top-color:#0039a6}
-.kpi:nth-child(6n+2){border-top-color:#d55e00}
-.kpi:nth-child(6n+3){border-top-color:#009e73}
-.kpi:nth-child(6n+4){border-top-color:#e69f00}
-.kpi:nth-child(6n+5){border-top-color:#cc79a7}
-.kpi:nth-child(6n){border-top-color:#cc0000}
-.kpi-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#5b6b80;font-weight:600}
-.kpi-value{font-size:1.65rem;font-weight:700;color:#14213d;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi:nth-child(6n+1) .kpi-value{color:#0039a6}
-.kpi:nth-child(6n+2) .kpi-value{color:#d55e00}
-.kpi:nth-child(6n+3) .kpi-value{color:#009e73}
-.kpi:nth-child(6n+4) .kpi-value{color:#b07d00}
-.kpi:nth-child(6n+5) .kpi-value{color:#cc79a7}
-.kpi:nth-child(6n) .kpi-value{color:#cc0000}
-.kpi-note{font-size:.8rem;color:#5b6b80}
-.source-badge{font-size:.78rem;color:#3f4f66;padding:.35rem 1rem;background:#fff;border-bottom:1px solid #d9e1ec}
-.legend-chip{display:inline-flex;align-items:center;margin-right:1rem;font-size:.85rem;color:#3f4f66}
-.legend-chip i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:.35rem}
-table.dataTable{font-size:.88rem}
-table.dataTable thead th{background:#e8eef7!important;color:#14213d!important;border-bottom:2px solid #c9d3e0!important;font-weight:700}
-table.dataTable.stripe>tbody>tr.odd>td,table.dataTable.stripe>tbody>tr.odd>th{background-color:#f6f8fb!important}
-table.dataTable tbody>tr:hover>td,table.dataTable tbody>tr:hover>th{background-color:#eef3fa!important}
-.dataTables_wrapper .dataTables_paginate .paginate_button.current{background:#0039a6!important;border:none!important;color:#fff!important;border-radius:4px}
-.btn-vibrant{background:#0039a6!important;border:1px solid #0039a6!important;color:#fff!important;font-weight:600;border-radius:6px!important}
-.btn-vibrant:hover{background:#002b7f!important;border-color:#002b7f!important}
-input[type=checkbox],input[type=radio]{accent-color:#0039a6}
-.selectize-control.multi .selectize-input>div{background:#0039a6;border:none;color:#fff}
-.irs--shiny .irs-bar{background:#0039a6;border:none}
-.irs--shiny .irs-handle{border-color:#0039a6!important}
-.irs--shiny .irs-single,.irs--shiny .irs-from,.irs--shiny .irs-to{background:#0039a6!important}
-.help{font-size:.82rem;color:#5b6b80;line-height:1.4}
+.kpi:nth-child(6n+1){border-top-color:#0d3b66}
+.kpi:nth-child(6n+2){border-top-color:#b01e28}
+.kpi:nth-child(6n+3){border-top-color:#0f766e}
+.kpi:nth-child(6n+4){border-top-color:#b58900}
+.kpi:nth-child(6n+5){border-top-color:#6b4c9a}
+.kpi:nth-child(6n){border-top-color:#3c4d60}
+.kpi-label{font-size:.65rem;letter-spacing:.11em;text-transform:uppercase;color:#5b6b80;font-weight:700}
+.kpi-value{font-family:'Source Serif 4',Georgia,serif;font-size:1.6rem;font-weight:700;color:#0f1f33;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:.05rem 0 .02rem}
+.kpi:nth-child(6n+1) .kpi-value{color:#0d3b66}
+.kpi:nth-child(6n+2) .kpi-value{color:#b01e28}
+.kpi:nth-child(6n+3) .kpi-value{color:#0f766e}
+.kpi:nth-child(6n+4) .kpi-value{color:#8a6900}
+.kpi:nth-child(6n+5) .kpi-value{color:#6b4c9a}
+.kpi:nth-child(6n) .kpi-value{color:#3c4d60}
+.kpi-note{font-size:.72rem;color:#6a7a8c;line-height:1.3}
+/* ---- editorial key findings ---------------------------------------------- */
+.insight-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1rem}
+.insight{background:#fff;border:1px solid #d8dee7;border-left:3px solid #0d3b66;border-radius:4px;padding:.8rem 1rem .85rem;box-shadow:0 1px 2px rgba(15,31,51,.04)}
+.insight:nth-child(2){border-left-color:#b01e28}.insight:nth-child(3){border-left-color:#0f766e}
+.insight-kicker{font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:#7a8899;font-weight:700;margin-bottom:.3rem}
+.insight-main{font-family:'Source Serif 4',Georgia,serif;font-size:.98rem;line-height:1.4;color:#0f1f33}
+.insight-main b{color:#0d3b66;font-weight:700}.insight:nth-child(2) .insight-main b{color:#b01e28}.insight:nth-child(3) .insight-main b{color:#0f766e}
+.insight-note{font-size:.73rem;color:#6a7a8c;margin-top:.3rem;line-height:1.35}
+/* ---- cards and figure notes ---------------------------------------------- */
+.card{background:#fff;border:1px solid #d8dee7;border-top:2px solid #0d3b66;border-radius:5px;box-shadow:0 1px 2px rgba(15,31,51,.04)}
+.card:nth-child(even){border-top-color:#b01e28}
+.card-header{background:#fff;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:1.02rem;color:#0f1f33;border-bottom:1px solid #e6eaf0;padding:.7rem 1rem}
+.card-header .sub{font-family:'Source Sans 3',sans-serif;font-weight:500;color:#6a7a8c;font-size:.78rem;margin-left:.5rem}
+.card-body{padding:.85rem 1rem}
+.fig-caption{font-size:.73rem;color:#6a7a8c;line-height:1.4;padding:.5rem 1rem .8rem;border-top:1px dashed #e1e6ec;margin-top:.2rem}
+.fig-caption b{color:#0d3b66;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.64rem;margin-right:.35rem}
+.tier-badge{display:inline-block;padding:.13rem .42rem;border-radius:3px;font-family:'Source Sans 3',sans-serif;font-size:.64rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.tier-badge.tier1{background:#0d3b66;color:#fff}.tier-badge.tier2{background:#e4edf5;color:#0d3b66}.tier-badge.tier3{background:#fff2d6;color:#8a6900}.tier-badge.tier4{background:#f3e8ef;color:#6b4c9a}
+/* ---- sidebars and controls ----------------------------------------------- */
+.bslib-sidebar-layout>.sidebar{background:#fff;border-right:1px solid #d8dee7}
+.bslib-sidebar-layout>.sidebar .sidebar-content{padding:1rem}
+.sidebar .control-label,.sidebar label{font-weight:600;font-size:.81rem;color:#0f1f33}
+.section-title{font-size:.63rem;letter-spacing:.13em;text-transform:uppercase;color:#0d3b66;font-weight:700;margin:.5rem 0 .55rem}
+.help{font-size:.77rem;color:#6a7a8c;line-height:1.45}
+.form-control,.form-select,.selectize-input{border-color:#cfd6df!important;border-radius:3px!important;font-size:.85rem}
+.form-control:focus,.form-select:focus{border-color:#0d3b66!important;box-shadow:0 0 0 .18rem rgba(13,59,102,.12)!important}
+/* ---- tables --------------------------------------------------------------- */
+table.dataTable{font-size:.81rem;border-collapse:collapse!important}
+table.dataTable thead th{background:#eef1f5!important;color:#0f1f33!important;border-bottom:2px solid #c3ccd8!important;font-weight:700;font-size:.71rem;letter-spacing:.04em;text-transform:uppercase}
+table.dataTable.stripe>tbody>tr.odd>td,table.dataTable.stripe>tbody>tr.odd>th{background-color:#f7f9fb!important}
+table.dataTable tbody>tr:hover>td,table.dataTable tbody>tr:hover>th{background-color:#eef2f7!important}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current{background:#0d3b66!important;border:none!important;color:#fff!important;border-radius:3px}
+.dataTables_wrapper .dataTables_length,.dataTables_wrapper .dataTables_info,.dataTables_wrapper .dataTables_filter{font-size:.77rem;color:#6a7a8c}
+/* ---- buttons and inputs --------------------------------------------------- */
+.btn-vibrant{background:#0d3b66!important;border:1px solid #0d3b66!important;color:#fff!important;font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;border-radius:3px!important;padding:.45rem .8rem}
+.btn-vibrant:hover{background:#092b4d!important;border-color:#092b4d!important}
+input[type=checkbox],input[type=radio]{accent-color:#0d3b66}
+.selectize-control.multi .selectize-input>div{background:#0d3b66;border:none;color:#fff}
+.irs--shiny .irs-bar{background:#0d3b66;border:none}
+.irs--shiny .irs-handle{border-color:#0d3b66!important}
+.irs--shiny .irs-single,.irs--shiny .irs-from,.irs--shiny .irs-to{background:#0d3b66!important}
+.nav-underline .nav-link{font-weight:600;color:#4a5b6e}.nav-underline .nav-link.active{color:#0d3b66!important;border-bottom-color:#0d3b66!important}
+.plotly .modebar{opacity:.3}.plotly:hover .modebar{opacity:.9}
+/* ---- about ---------------------------------------------------------------- */
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-top:1rem}
+.about-card{background:#fff;border:1px solid #d8dee7;border-radius:5px;padding:1rem 1.1rem;border-top:2px solid #0d3b66;box-shadow:0 1px 2px rgba(15,31,51,.04)}
+.about-grid .about-card:nth-child(2){border-top-color:#b01e28}
+.about-grid .about-card:nth-child(3){border-top-color:#0f766e}
+.about-grid .about-card:nth-child(4){border-top-color:#6b4c9a}
+.about-grid .about-card:nth-child(5){border-top-color:#b58900}
+.about-grid .about-card:nth-child(6){border-top-color:#3c4d60}
+.about-card.red{border-top-color:#b01e28}.about-card.teal{border-top-color:#0f766e}
+.about-card h4{font-family:'Source Serif 4',Georgia,serif;font-size:1rem;font-weight:700;margin:0 0 .35rem;color:#0f1f33}
+.about-card p,.about-card li{font-size:.83rem;color:#4a5b6e;margin:0;line-height:1.5}
+.about-card ul{padding-left:1.05rem;margin:0}
+.steps{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.9rem;align-items:center}
+.step{background:#f3f5f7;border:1px solid #d8dee7;border-radius:3px;padding:.28rem .7rem;font-size:.73rem;font-weight:700;color:#0f1f33;letter-spacing:.02em}
+.steps .step:nth-child(1){background:#0d3b66;border-color:#0d3b66;color:#fff}
+.steps .step:nth-child(3){background:#0f766e;border-color:#0f766e;color:#fff}
+.steps .step:nth-child(5){background:#b58900;border-color:#b58900;color:#fff}
+.steps .step:nth-child(7){background:#b01e28;border-color:#b01e28;color:#fff}
+.steps .step:nth-child(9){background:#3c4d60;border-color:#3c4d60;color:#fff}
+.step.arrow{background:none;border:none;color:#8a97a6;padding:.28rem 0;font-weight:400}
+/* ---- footer and misc ------------------------------------------------------ */
+.app-footer{border-top:1px solid #d8dee7;background:#fff;margin-top:1.5rem;padding:1rem 1.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.73rem;color:#6a7a8c}
+.app-footer b{color:#0f1f33}.app-footer a{color:#0d3b66;text-decoration:none}
+.legend-chip{display:inline-flex;align-items:center;margin-right:1rem;font-size:.77rem;color:#4a5b6e;font-weight:600}
+.legend-chip i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:.35rem}
+.xtick text,.ytick text,.xtitle text,.ytitle text{font-weight:600!important}
 #shiny-disconnected-overlay{background:rgba(255,255,255,.58)!important;opacity:1!important}
-#shiny-disconnected-overlay::after{content:'Connection to the server was lost - reload the page (Cmd R / Ctrl R) to reconnect.';
-  position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#cc0000;color:#fff;padding:.7rem 1.2rem;border-radius:6px;
-  font-weight:600;box-shadow:0 4px 14px rgba(20,33,61,.18);z-index:99999}
-.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
-.about-card{background:#fff;border:1px solid #d9e1ec;border-radius:8px;padding:1.1rem 1.2rem;border-top:4px solid #0039a6;box-shadow:0 1px 3px rgba(20,33,61,.05)}
-.about-grid .about-card:nth-child(2){border-top-color:#cc0000}
-.about-grid .about-card:nth-child(3){border-top-color:#009e73}
-.about-grid .about-card:nth-child(4){border-top-color:#cc79a7}
-.about-grid .about-card:nth-child(5){border-top-color:#e69f00}
-.about-grid .about-card:nth-child(6){border-top-color:#14213d}
-.about-card.red{border-top-color:#cc0000}.about-card.teal{border-top-color:#009e73}
-.about-card h4{font-size:1rem;font-weight:700;margin:0 0 .4rem;color:#14213d}
-.about-card p,.about-card li{font-size:.9rem;color:#3f4f66;margin:0}
-.about-card ul{padding-left:1.1rem;margin:0}
-.steps{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
-.step{background:#0039a6;border:1px solid #0039a6;border-radius:6px;padding:.3rem .9rem;font-size:.85rem;font-weight:700;color:#fff}
-.steps .step:nth-child(3){background:#009e73;border-color:#009e73}
-.steps .step:nth-child(5){background:#e69f00;border-color:#e69f00;color:#14213d}
-.steps .step:nth-child(7){background:#cc0000;border-color:#cc0000}
-.steps .step:nth-child(9){background:#cc79a7;border-color:#cc79a7;color:#14213d}
-.steps .step:nth-child(11){background:#14213d;border-color:#14213d}
-.step.arrow{background:none;border:none;color:#0039a6;padding:.3rem 0}
+#shiny-disconnected-overlay::after{content:'Connection to the server was lost - reload the page (Cmd R / Ctrl R) to reconnect.';position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#b01e28;color:#fff;padding:.7rem 1.2rem;border-radius:4px;font-weight:600;box-shadow:0 4px 14px rgba(15,31,51,.18);z-index:99999}
+@media (max-width:1100px){.insight-row{grid-template-columns:1fr}.kpi-row.six{grid-template-columns:repeat(3,1fr)}.about-grid{grid-template-columns:1fr 1fr}.masthead-sub{display:none}}
+@media (max-width:720px){.kpi-row,.kpi-row.six{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr}}
 "
 
 legend_chips <- div(style = "padding:.2rem 1rem 0",
@@ -157,35 +211,98 @@ legend_chips <- div(style = "padding:.2rem 1rem 0",
   span(class = "legend-chip", tags$i(style = paste0("background:", COL$ns)), "Not significant"),
   span(class = "legend-chip", "\u25B6 drawn at the display cap"))
 
+fig_note <- function(text, label = "Figure note") div(class = "fig-caption", tags$b(label), HTML(text))
+
+insight_card <- function(kicker, main, note) div(class = "insight",
+  div(class = "insight-kicker", kicker), div(class = "insight-main", HTML(main)),
+  div(class = "insight-note", note))
+
+N_GENES_UI  <- format(length(unique(GENES$mgi_gene_id)), big.mark = ",")
+N_PARAMS_UI <- format(nrow(PARAMS), big.mark = ",")
+N_ANALYSES_UI <- format(sum(GENES$n_tests), big.mark = ",")
+
 ui <- page_navbar(id = "nav",
-  title = tags$span(tags$span("IMPC", style = "color:#cc0000;font-weight:700"), " Group 11 · Phenotype Explorer"),
-  window_title = "IMPC Group 11 · Phenotype Explorer", fillable = FALSE, navbar_options = navbar_options(bg = "#ffffff", theme = "light"),
-  theme = bs_theme(version = 5, bg = "#ffffff", fg = COL$ink, primary = "#0039a6", secondary = COL$ink2,
-                   danger = "#cc0000", base_font = font_collection("Source Sans 3", "Helvetica Neue", "Arial", "sans-serif"),
-                   "border-radius" = "6px", "input-border-color" = "#c9d3e0") |> bs_add_rules(CSS),
+  title = tags$span(tags$span("IMPC", style = "color:#b01e28;font-weight:700"), " Group 11"),
+  window_title = "IMPC Group 11 · Mouse Phenotype Atlas", fillable = FALSE, navbar_options = navbar_options(bg = "#ffffff", theme = "light"),
+  theme = bs_theme(version = 5, bg = "#ffffff", fg = COL$ink, primary = "#0d3b66", secondary = COL$ink2,
+                   danger = "#b01e28", base_font = font_collection("Source Sans 3", "Helvetica Neue", "Arial", "sans-serif"),
+                   "border-radius" = "4px", "input-border-color" = "#cfd6df") |> bs_add_rules(CSS),
   header = tagList(
-    tags$link(rel = "stylesheet", href = "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap"),
-    div(class = "source-badge", textOutput("source_label", inline = TRUE))),
+    tags$link(rel = "stylesheet",
+              href = "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"),
+    div(class = "masthead",
+      div(class = "masthead-left",
+        span(class = "masthead-mark"),
+        span(class = "masthead-kicker", "IMPC \u00b7 Group 11"),
+        span(class = "masthead-sep"),
+        span(class = "masthead-sub", paste0("Mouse phenotype atlas \u00b7 Data release ", RELEASE))),
+      div(class = "masthead-right",
+        div(class = "masthead-status", span(class = "dot"), textOutput("source_label", inline = TRUE)),
+        tags$a(href = "https://github.com/Harshini-Suresha/IMPC-Group11-Data-Management", target = "_blank", "Source")))),
+  footer = div(class = "app-footer",
+    div(tags$b("IMPC Group 11 \u00b7 Mouse Phenotype Atlas"), " \u00b7 Data release ", RELEASE,
+        " \u00b7 7BBG1003 Data Cleaning and Data Management"),
+    div("Built with R Shiny, MySQL and Plotly \u00b7 ",
+        tags$a(href = "?tab=about", "Methods, caveats and citation"), " \u00b7 ",
+        tags$a(href = "https://github.com/Harshini-Suresha/IMPC-Group11-Data-Management", target = "_blank", "Source code"))),
 
 
   # --------------------------------------------------------------- overview --
   nav_panel("Overview",
     div(class = "page",
-      div(class = "hero", h2("Mouse knockout phenotypes at a glance"),
-          p("Pre-analysed IMPC phenotyping results for Group 11, cleaned and stored in the normalised MySQL database IMPC_Group11.
-             Each analysis tests whether knocking out a gene changes a phenotype relative to wild-type mice.")),
+      div(class = "hero",
+          div(class = "hero-kicker", paste0("Phenotype evidence atlas \u00b7 Data release ", RELEASE)),
+          h2("A phenotype atlas of mouse knockouts"),
+          p("Curated IMPC pre-analysed phenotyping results for Group 11, held in the normalised MySQL database IMPC_Group11.
+             Every analysis tests whether a knockout changes a phenotype relative to wild-type mice. The views below summarise
+             the evidence base, the strongest signals and the robustness of those signals after false-discovery control."),
+          div(class = "hero-meta",
+              span(class = "meta-chip", HTML(sprintf("<b>%s</b> knockout genes", N_GENES_UI))),
+              span(class = "meta-chip", HTML(sprintf("<b>%s</b> phenotypes", N_PARAMS_UI))),
+              span(class = "meta-chip", HTML(sprintf("<b>%s</b> analyses", N_ANALYSES_UI))),
+              span(class = "meta-chip", HTML(sprintf("<b>%s</b> parameter groups", nrow(GROUPS)))))),
       div(class = "kpi-row six", stat("Knockout genes", "o_genes"), stat("Phenotypes", "o_params"), stat("Analyses", "o_an"),
-          stat("P < 0.05", "o_sig"), stat("Procedures", "o_proc"), stat("Disease-linked genes", "o_dis")),
+          stat("Nominal hits", "o_sig"), stat("Procedures", "o_proc"), stat("Disease-linked genes", "o_dis")),
+      uiOutput("o_insights"),
       layout_columns(col_widths = c(6, 6),
         card(card_header("Distribution of P values", span(class = "sub", "excess near zero = real phenotypic signal")),
-             plotlyOutput("o_hist", height = "360px")),
+             plotlyOutput("o_hist", height = "360px"),
+             fig_note("Histogram of nominal P across all analyses. The dashed line marks the abundance expected
+                       if no phenotype had a true effect; the left-hand spike is the phenotypic signal.")),
         card(card_header("Phenotyping breadth vs. hits per knockout", span(class = "sub", "hover a point; genes of interest outlined")),
-             plotlyOutput("o_scatter", height = "360px"))),
+             plotlyOutput("o_scatter", height = "360px"),
+             fig_note("Each point is a knockout gene. Position separates how widely a line was phenotyped from how many
+                       phenotypes reached P < 0.05; colour encodes the per-gene hit rate."))),
       layout_columns(col_widths = c(7, 5),
         card(card_header("Hit rate by phenotyping procedure", span(class = "sub", "share of analyses with P < 0.05; ≥ 100 analyses")),
-             plotlyOutput("o_proc_plot", height = "auto")),
-        card(card_header("Life stage of analyses"), plotlyOutput("o_stage", height = "300px"),
-             card_header("Genetic background"), plotlyOutput("o_strain", height = "300px"))))),
+             plotlyOutput("o_proc_plot", height = "auto"),
+             fig_note("Points are procedure-level hit rates with 95% Wilson intervals. The dashed rule is the overall
+                       nominal hit rate across the atlas.")),
+         card(card_header("Life stage of analyses"), plotlyOutput("o_stage", height = "300px"),
+              fig_note("Analysis counts by life stage show where phenotyping effort is concentrated; adult and early-stage
+                        screens are not directly comparable in sensitivity."),
+              card_header("Genetic background"), plotlyOutput("o_strain", height = "300px"),
+              fig_note("All analyses are grouped by strain background. Strains with few analyses produce less stable
+                        hit-rate estimates and should be read as descriptive."))),
+
+      layout_columns(col_widths = c(6, 6),
+         card(card_header("Strongest single signals", span(class = "sub", "top 10 by nominal P; BH q shown"),
+                          span(style = "float:right", downloadButton("dl_signals", "CSV", class = "btn-vibrant btn-sm"))),
+              DTOutput("t_signals"),
+
+              fig_note("Each row is one knockout–phenotype test. BH q is the Benjamini–Hochberg adjusted P value
+                        computed across the full analysis set; a small q indicates the signal survives FDR control.
+                        Tiers grade evidence strength, and CSV export includes MGI and parameter identifiers.")),
+
+        card(card_header("Nominal discoveries vs. FDR survivors", span(class = "sub", "procedures with ≥ 100 analyses")),
+             plotlyOutput("p_fdr", height = "auto"),
+              fig_note("Circles show the nominal P < 0.05 rate; diamonds show the rate that remains at BH q < 0.05.
+                        The distance between the two marks is the share of discoveries that do not survive correction."))),
+       card(card_header("Discovery funnel", span(class = "sub", "nested evidence thresholds")),
+            plotlyOutput("o_funnel", height = "260px"),
+            fig_note("Each stage is a stricter subset of the one above it. Percentages are relative to all analyses;
+                      the drop from nominal to FDR shows how many associations survive multiple-testing correction.")))),
+
   # ------------------------------------------------------------------ tab 1 --
   nav_panel("Gene → phenotypes",
     layout_sidebar(fillable = FALSE,
@@ -200,11 +317,23 @@ ui <- page_navbar(id = "nav",
         div(class = "help", "Each point is one statistical test (knockout vs. wild-type). P values reported as 0 are drawn at the cap."),
         hr(), downloadButton("dl1", "Download results (CSV)", class = "btn-vibrant btn-sm w-100")),
       div(class = "kpi-row", stat("Phenotypes tested", "k_tested"), stat("Significant", "k_sig"),
-          stat("Strongest phenotype", "k_top"), stat("Human disease links", "k_dis")),
+          stat("FDR survivors", "k_fdr"), stat("Strongest phenotype", "k_top"), stat("Human disease links", "k_dis")),
       layout_columns(col_widths = c(8, 4),
         card(card_header("Phenotype scores by procedure", span(class = "sub", "−log10 P; dashed line = threshold")),
-             legend_chips, plotlyOutput("p_gene", height = "auto")),
+             legend_chips, plotlyOutput("p_gene", height = "auto"),
+             fig_note("Each point is one phenotype test for the selected knockout, grouped by procedure. The dashed rule is
+                       the active significance threshold; triangles are drawn at the display cap.")),
         card(card_header("Top significant phenotypes"), DTOutput("t_top"))),
+      layout_columns(col_widths = c(8, 4),
+        card(card_header("Evidence fingerprint", span(class = "sub", "selected knockout vs. atlas benchmark")),
+             plotlyOutput("p_gene_fingerprint", height = "420px"),
+             fig_note("Each spoke is a parameter group. The filled polygon is the selected knockout's strongest −log10 P
+                       in that group; the dotted ring is the 90th percentile across all knockouts, giving an atlas-relative
+                       benchmark rather than an absolute cutoff.")),
+        card(card_header("Phenotype twins", span(class = "sub", "nearest evidence profiles")),
+             DTOutput("t_gene_neighbours"),
+             fig_note("Genes are ranked by Pearson correlation of their group-level strongest −log10 P profiles.
+                       A value near 1 marks a similar phenotype fingerprint, not necessarily the same causal biology."))),
       navset_card_underline(
         nav_panel("All results", DTOutput("t_gene_all")),
         nav_panel("Disease Ontology links", DTOutput("t_gene_dis")),
@@ -224,10 +353,13 @@ ui <- page_navbar(id = "nav",
       div(class = "kpi-row", stat("Knockouts tested", "k2_n"), stat("Significant", "k2_sig"),
           stat("Procedure", "k2_proc"), stat("Strongest knockout", "k2_top")),
       layout_columns(col_widths = c(7, 5),
-        card(card_header("Most affected knockouts", span(class = "sub", "ranked by P value")), plotlyOutput("p_param", height = "auto")),
+        card(card_header("Most affected knockouts", span(class = "sub", "ranked by P value")), plotlyOutput("p_param", height = "auto"),
+             fig_note("Knockouts ranked by their strongest effect on the selected phenotype. Colour distinguishes significant,
+                       non-significant and highlighted genes; the dashed rule is the active threshold.")),
         card(card_header("Distribution across all knockouts"), plotlyOutput("p_param_hist", height = "360px"),
-             div(class = "help", style = "padding:0 1rem 1rem", "Histogram of −log10 P for every knockout tested; the red line marks the threshold."))),
-      card(card_header("All knockouts tested for this phenotype"), DTOutput("t_param")))),
+             fig_note("Histogram of −log10 P for every knockout tested. The red line marks the active threshold;
+                       the annotated value is the corresponding nominal P cut-off."))),
+       card(card_header("All knockouts tested for this phenotype"), DTOutput("t_param")))),
 
   # ------------------------------------------------------------------ tab 3 --
   nav_panel("Interactive cluster explorer",
@@ -244,10 +376,19 @@ ui <- page_navbar(id = "nav",
         sliderInput("k", "Number of clusters", 2, 8, 5),
         selectizeInput("hl3", "Highlight genes", choices = NULL, multiple = TRUE),
         div(class = "help", "Each gene is described by its strongest −log10 P in each feature; untested combinations score 0.")),
+      div(class = "kpi-row", stat("Genes clustered", "kclu_genes"), stat("Phenotype features", "kclu_feats"),
+          stat("Clusters", "kclu_k"), stat("Variance in PC1", "kclu_var")),
       layout_columns(col_widths = c(6, 6),
-        card(card_header("Genes in phenotype space", span(class = "sub", "PCA of feature scores")), plotlyOutput("p_pca", height = "520px")),
-        card(card_header("What defines each cluster", span(class = "sub", "% of members with P < 0.05")), plotlyOutput("p_prof", height = "520px"))),
-      card(card_header("Cluster heatmap", span(class = "sub", "genes ordered by cluster; colour = −log10 P")), plotlyOutput("p_heat", height = "520px")),
+        card(card_header("Genes in phenotype space", span(class = "sub", "PCA of feature scores")), plotlyOutput("p_pca", height = "520px"),
+             fig_note("Principal-component projection of knockout phenotype profiles. Points are coloured by cluster;
+                       outlined points are the highlighted genes of interest.")),
+         card(card_header("What defines each cluster", span(class = "sub", "% of members with P < 0.05")), plotlyOutput("p_prof", height = "520px"),
+              fig_note("Bars show, for each cluster, the share of member knockouts with at least one nominal hit in each
+                        phenotype feature; they are the signature used to label the clusters."))),
+
+      card(card_header("Cluster heatmap", span(class = "sub", "genes ordered by cluster; colour = −log10 P")), plotlyOutput("p_heat", height = "520px"),
+           fig_note("Rows are genes ordered by cluster and columns are phenotype features. Colour is the strongest
+                     −log10 P per gene–feature pair; blank cells are untested combinations.")),
       card(card_header("Cluster membership"), DTOutput("t_clu")))),
 
 
@@ -257,16 +398,25 @@ ui <- page_navbar(id = "nav",
       div(class = "hero", h2("Eleven parameter groups"),
           p("Weight, Images and Brain were required by the brief; eight further groups were added by the team.
              Membership is many-to-many, so one parameter (e.g. heart weight) can belong to several groups.")),
+      div(class = "kpi-row", stat("Parameter groups", "g_groups"), stat("Parameters assigned", "g_params"),
+          stat("Grouped analyses", "g_analyses"), stat("Strongest group", "g_topgrp")),
       layout_columns(col_widths = c(6, 6),
         card(card_header("Hit rate per group", span(class = "sub", "95% Wilson interval; dashed = overall rate")),
-             plotlyOutput("g_rate", height = "420px")),
-        card(card_header("Parameters shared between groups"), plotlyOutput("g_overlap", height = "420px"))),
+             plotlyOutput("g_rate", height = "420px"),
+             fig_note("Hit rate is the share of analyses in each group with P < 0.05. Diamonds mark the three required
+                       groups; the dashed rule is the overall nominal rate.")),
+        card(card_header("Parameters shared between groups"), plotlyOutput("g_overlap", height = "420px"),
+             fig_note("Each cell counts parameters that belong to both groups. The matrix is lower-triangular because
+                       overlap is symmetric."))),
       layout_columns(col_widths = c(4, 8),
         card(card_header("Explore a group"),
              card_body(selectInput("g_sel", "Parameter group", choices = setNames(GROUPS$group_name, GROUPS$group_name)),
                        div(class = "help", "Shows the knockouts with the most significant phenotypes in this group."),
                        tableOutput("g_rule"))),
-        card(card_header(textOutput("g_title", inline = TRUE)), plotlyOutput("g_top", height = "auto"))))),
+         card(card_header(textOutput("g_title", inline = TRUE)), plotlyOutput("g_top", height = "auto"),
+              fig_note("Knockouts are ranked by the strongest −log10 P in the selected parameter group; each row is the
+                        best phenotype assigned to that group for the knockout."))))),
+
 
   # ------------------------------------------------------- disease & homology --
   nav_panel("Disease & homology",
@@ -274,14 +424,21 @@ ui <- page_navbar(id = "nav",
       div(class = "hero", h2("Links to human disease and cross-species conservation"),
           p("Disease Ontology annotations come from the MGI report via one-to-one human orthologs; homology comes from the bespoke
              Ensembl BioMart task (human and vervet).")),
+      div(class = "kpi-row", stat("Disease-linked knockouts", "disease_genes_kpi"), stat("Diseases represented", "d_diseases"),
+          stat("Homolog pairs", "d_homologs"), stat("Median identity", "d_ident")),
       layout_columns(col_widths = c(6, 6),
         card(card_header("Diseases with the most IMPC knockouts", span(class = "sub", "genes with phenotype data")),
-             plotlyOutput("d_top", height = "460px")),
+             plotlyOutput("d_top", height = "460px"),
+             fig_note("The 15 Disease Ontology terms with the largest number of IMPC knockout genes in this dataset.")),
         card(card_header("Do disease genes show more phenotypes?", span(class = "sub", "per-gene hit rate, ≥ 5 tests")),
-             plotlyOutput("d_box", height = "400px"), div(class = "help", style = "padding:0 1rem 1rem", textOutput("d_test")))),
+             plotlyOutput("d_box", height = "400px"), div(class = "help", style = "padding:0 1rem 1rem", textOutput("d_test")),
+             fig_note("Each box summarises per-gene hit rates. The accompanying Wilcoxon rank-sum test compares
+                       disease-linked and unlinked knockouts."))),
       layout_columns(col_widths = c(6, 6),
         card(card_header("Sequence identity of mouse homologs", span(class = "sub", "by orthology type and species")),
-             plotlyOutput("h_violin", height = "420px")),
+             plotlyOutput("h_violin", height = "420px"),
+             fig_note("Violin plots show the distribution of sequence identity for human and vervet homologs,
+                       split by orthology type.")),
         card(card_header("Search a disease"),
              card_body(selectizeInput("d_sel", NULL, choices = NULL, options = list(placeholder = "Type a disease name")),
                        DTOutput("d_genes")))))),
@@ -291,9 +448,12 @@ ui <- page_navbar(id = "nav",
       div(class = "kpi-row", stat("Genes requested", "k4_n"), stat("Phenotypes tested", "k4_tests"),
           stat("Significant (P < 0.05)", "k4_sig"), stat("Disease-linked genes", "k4_dis")),
       layout_columns(col_widths = c(7, 5),
-        card(card_header("Strongest effect per procedure", span(class = "sub", "cell text = significant / tested")),
-             plotlyOutput("p_query", height = "620px")),
-        card(card_header("Summary per gene"), DTOutput("t_query"))))),
+         card(card_header("Strongest effect per procedure", span(class = "sub", "cell text = significant / tested")),
+              plotlyOutput("p_query", height = "620px"),
+              fig_note("Each cell is the strongest nominal effect for one requested gene in one procedure. The text gives
+                        significant / tested phenotypes, so effect strength and testing breadth can be read together.")),
+
+         card(card_header("Summary per gene"), DTOutput("t_query"))))),
 
   # ------------------------------------------------------- gene comparison --
   nav_panel("Gene comparison",
@@ -311,7 +471,9 @@ ui <- page_navbar(id = "nav",
           stat("Genes compared", "kc_n"), stat("Features", "kc_features"),
           stat("Shared significant hits", "kc_shared"), stat("Strongest gene-feature pair", "kc_top")),
         card(card_header("Side-by-side phenotype profile"),
-             plotlyOutput("p_compare", height = "620px")),
+             plotlyOutput("p_compare", height = "620px"),
+             fig_note("Each cell is the strongest −log10 P for a gene–feature pair. Cell text reports the number of
+                       significant tests over the number tested; rows are ordered by total evidence.")),
         card(card_header("Comparison table"), DTOutput("t_compare"))))),
 
   # ------------------------------------------------ phenotype enrichment --
@@ -328,7 +490,9 @@ ui <- page_navbar(id = "nav",
         stat("FDR enrichments", "ke_fdr"), stat("Strongest enrichment", "ke_top")),
       card(card_header("Parameter-group enrichment",
                        span(class = "sub", "odds ratios and Benjamini-Hochberg adjusted P")),
-           plotlyOutput("p_enrich", height = "460px")),
+           plotlyOutput("p_enrich", height = "460px"),
+           fig_note("Two-sided Fisher exact tests compare the selected gene with all other knockouts in each parameter
+                     group. Positive log2 odds ratios indicate enrichment; the dashed rule marks no enrichment.")),
       card(card_header("Enrichment test results"), DTOutput("t_enrich")))),
 
   # --------------------------------------------- global search & network --
@@ -360,11 +524,13 @@ ui <- page_navbar(id = "nav",
                               options = list(placeholder = "Choose a knockout")),
                sliderInput("network_limit", "Strongest phenotypes", 5, 40, 15),
                checkboxInput("network_diseases", "Include disease links", TRUE),
-               downloadButton("dl_network", "Export network (CSV)", class = "btn-vibrant btn-sm mb-2"),
-               plotlyOutput("p_network", height = "560px"),
-               div(class = "help", "Node colour is −log10 P (viridis); red nodes are Disease Ontology annotations.
-                    Hover a phenotype for its procedure, parameter group, allele, stage, strain, P and BH q value."),
-               DTOutput("t_network"))))),
+                downloadButton("dl_network", "Export network (CSV)", class = "btn-vibrant btn-sm mb-2"),
+                plotlyOutput("p_network", height = "560px"),
+                fig_note("The centre gene links to its strongest phenotypes; node colour is −log10 P on a viridis scale and
+                          red nodes are Disease Ontology annotations. Hover for procedure, group, allele, stage, strain,
+                          nominal P and BH q value."),
+                DTOutput("t_network"))))),
+
 
 
   # ------------------------------------------------- one-click HTML report --
@@ -377,8 +543,8 @@ ui <- page_navbar(id = "nav",
              card_body(selectizeInput("report_gene", NULL, choices = NULL,
                                       options = list(placeholder = "Choose a knockout")),
                        downloadButton("dl_report", "Generate HTML report", class = "btn-vibrant w-100"))),
-        card(card_header("Report preview"),
-             card_body(uiOutput("report_preview"))))),
+         card(card_header("Report preview"),
+               card_body(uiOutput("report_preview"))))),
 
   # ------------------------------------------------------------ data quality --
   nav_panel("Data quality",
@@ -389,45 +555,61 @@ ui <- page_navbar(id = "nav",
       div(class = "kpi-row six", stat("Values corrected", "q_log"), stat("Malformed files repaired", "q_imp"),
           stat("Duplicate files merged", "q_dup"), stat("Repeat analyses flagged", "q_rep"),
           stat("Parameter IDs recovered", "q_pid"), stat("P values missing", "q_pm")),
-      layout_columns(col_widths = c(6, 6),
-        card(card_header("Corrections per field"), plotlyOutput("q_fields", height = "auto")),
-        card(card_header("Database contents", span(class = "sub", "rows per table, log scale")), plotlyOutput("q_tables", height = "auto"))),
+       layout_columns(col_widths = c(6, 6),
+         card(card_header("Corrections per field"), plotlyOutput("q_fields", height = "auto"),
+              fig_note("Each bar counts logged cleaning decisions for one raw field. Counts describe audit activity, not
+                        the number of rows ultimately changed.")),
+         card(card_header("Database contents", span(class = "sub", "rows per table, log scale")), plotlyOutput("q_tables", height = "auto"),
+              fig_note("Table sizes are shown on a log scale so lookup tables and large fact tables remain readable
+                        in the same view."))),
+
       card(card_header("Most frequent corrections", span(class = "sub", "raw value → cleaned value")), DTOutput("q_examples")))),
   nav_panel("About",
     div(class = "page",
-      div(class = "hero", h2("About the Phenotype Explorer"),
+      div(class = "hero",
+          div(class = "hero-kicker", paste0("Methods, provenance and citation \u00b7 Data release ", RELEASE)),
+          h2("About the Mouse Phenotype Atlas"),
           p("An interactive view of the IMPC_Group11 MySQL database, built for the collaborator to explore which phenotypes
              each knockout affects, which knockouts affect each phenotype, and how genes group by phenotype profile."),
           div(class = "steps", span(class = "step", "28,670 TRE files"), span(class = "step arrow", "\u2192"),
               span(class = "step", "R cleaning pipeline"), span(class = "step arrow", "\u2192"),
               span(class = "step", "MySQL IMPC_Group11"), span(class = "step arrow", "\u2192"),
-              span(class = "step", "Parameterised SQL"), span(class = "step arrow", "\u2192"), span(class = "step", "This dashboard"))),
-      div(class = "about-grid",
+               span(class = "step", "Parameterised SQL"), span(class = "step arrow", "\u2192"), span(class = "step", "This dashboard"))),
+       div(class = "kpi-row six", stat("Knockout genes", "a_genes"), stat("Phenotypes", "a_params"),
+           stat("Analyses", "a_analyses"), stat("Parameter groups", "a_groups"),
+           stat("Disease-linked", "a_disease"), stat("Data release", "a_release")),
+       fig_note("All figures and summary cards are generated from the same filtered analysis table used by the views.
+                 Exports use the publication palette and SVG settings defined in this release."),
+       div(class = "about-grid",
+
         div(class = "about-card red", h4("Reading the plots"),
             p("Each point is one statistical analysis comparing a knockout line with wild-type controls. Axes show \u2212log10 P:
-               larger values mean stronger evidence of an effect. Vermillion = significant at the chosen threshold, blue = not significant.")),
+               larger values mean stronger evidence of an effect. Vermillion = significant at the chosen threshold, blue = not significant.
+               FDR views use Benjamini\u2013Hochberg q values computed across the full analysis set.")),
         div(class = "about-card", h4("Database"),
             tags$ul(tags$li("26 normalised tables, 4 views"), tags$li("11 parameter groups (3 required + 8 added)"),
                     tags$li("Disease Ontology links via human orthologs"), tags$li("Bespoke Ensembl homology (human, vervet)"))),
-        div(class = "about-card teal", h4("Clustering"),
-            p("Genes are described by their strongest \u2212log10 P per parameter group, procedure or parameter, then clustered with
-               Ward hierarchical clustering or k-means. PCA is used for display only.")),
+        div(class = "about-card teal", h4("Statistical conventions"),
+            p("Nominal P values are shown by default; BH q values are available in the gene view and in the strong-signal table.
+               The overview compares nominal discoveries with the subset that survives FDR control. Untested gene\u2013feature
+               pairs score 0 when clustering.")),
         div(class = "about-card teal", h4("Data access"),
             p("Queries run against MySQL when db_config.cnf connects; otherwise a bundled snapshot of the same database is used,
-               so the app always launches from the GitHub repository.")),
+               so the app always launches from the GitHub repository. The active source is shown in the running header.")),
         div(class = "about-card red", h4("Caveats"),
-            tags$ul(tags$li("P values are nominal (no multiple-testing correction)"), tags$li("254 P values reported as 0 are capped for display"),
-                    tags$li("Untested gene\u2013feature pairs score 0 when clustering"))),
-        div(class = "about-card", h4("Source code"),
-            p(tags$a(href = "https://github.com/Harshini-Suresha/IMPC-Group11-Data-Management", target = "_blank",
-                     "github.com/Harshini-Suresha/IMPC-Group11-Data-Management")),
-            p(style = "margin-top:.4rem", "Run with shiny::runApp(\"shiny\") from the repository root."))))))))
+            tags$ul(tags$li("Nominal hits are uncorrected unless an FDR threshold is selected"),
+                    tags$li("254 P values reported as 0 are capped for display"),
+                    tags$li("Gene\u2013feature matrices are sparse; clustering defaults to parameter groups"))),
+        div(class = "about-card", h4("Citation and source"),
+            p(tags$b("Cite as: "), "IMPC Group 11 (2026). Mouse Phenotype Atlas: IMPC knockout phenotype evidence. Data release ",
+              RELEASE, ". 7BBG1003 Data Cleaning and Data Management."),
+            p(style = "margin-top:.45rem", tags$a(href = "https://github.com/Harshini-Suresha/IMPC-Group11-Data-Management",
+              target = "_blank", "github.com/Harshini-Suresha/IMPC-Group11-Data-Management")),
+            p(style = "margin-top:.4rem", "Run with shiny::runApp(\"shiny\") from the repository root. Version 1.0."))))))))
 
 # =============================================================================
 server <- function(input, output, session) {
   session$allowReconnect(TRUE)
-  output$source_label <- renderText(paste("Data source:", ds$label, " ·  ", format(nrow(GENES), big.mark = ","),
-                                          "knockout genes  · ", format(nrow(PARAMS), big.mark = ","), "phenotypes"))
   # shareable links: ?tab=gene&gene=Tspyl2 , ?tab=phenotype&param=IMPC_DXA_007_001 , ?tab=clusters ...
   qs <- isolate(parseQueryString(session$clientData$url_search))
   start_gene <- if (!is.null(qs$gene)) GENES[gene_symbol == qs$gene | mgi_gene_id == qs$gene, mgi_gene_id][1] else default_gene
@@ -455,14 +637,20 @@ server <- function(input, output, session) {
 
   # ============================================================ new sections
   AN <- if (ds$type == "mysql") q(ds, "SELECT a.analysis_id, a.mgi_gene_id, g.gene_symbol, a.parameter_stable_id,
-          COALESCE(pr.procedure_name, 'Not in IMPC reference') procedure_name, ls.life_stage_name, s.strain_name, a.p_value
+          p.parameter_name, vg.parameter_groups,
+          COALESCE(pr.procedure_name, 'Not in IMPC reference') procedure_name, ls.life_stage_name, s.strain_name,
+          a.p_value, f.q_value_bh
           FROM analysis a JOIN gene g ON g.mgi_gene_id = a.mgi_gene_id JOIN strain s ON s.strain_id = a.strain_id
           LEFT JOIN life_stage ls ON ls.life_stage_id = a.life_stage_id
           LEFT JOIN parameter p ON p.parameter_stable_id = a.parameter_stable_id
+          LEFT JOIN v_parameter_groups vg ON vg.parameter_stable_id = a.parameter_stable_id
           LEFT JOIN `procedure` pr ON pr.procedure_id = p.procedure_id
+          LEFT JOIN v_analysis_fdr f ON f.analysis_id = a.analysis_id
           WHERE a.content_duplicate_of IS NULL AND a.p_value IS NOT NULL AND a.p_value <= 1")
         else ds$snap$analysis[is.na(content_duplicate_of) & !is.na(p_value) & p_value <= 1][
           , procedure_name := fifelse(is.na(procedure_name), "Not in IMPC reference", procedure_name)][]
+  if (!"q_value_bh" %in% names(AN) || all(is.na(AN$q_value_bh)))
+    AN[, q_value_bh := p.adjust(p_value, "BH")]
   GM <- if (ds$type == "mysql") q(ds, "SELECT m.parameter_stable_id, pg.group_name, pg.rule_description FROM parameter_group_member m
           JOIN parameter_group pg ON pg.group_id = m.group_id") else merge(ds$snap$group_member,
           ds$snap$parameter_group[, .(group_name, rule_description)], by = "group_name")
@@ -470,6 +658,118 @@ server <- function(input, output, session) {
     h <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / d; list(c - h, c + h) }
   fmtn <- function(x) format(x, big.mark = ",")
   dis_genes <- unique(EX$disease_all$mgi_gene_id)
+  esc <- htmltools::htmlEscape
+  group_long <- function(x) x[!is.na(parameter_groups) & nzchar(parameter_groups),
+    .(group = trimws(unlist(strsplit(parameter_groups, ";\\s*", perl = TRUE)))),
+    by = .(mgi_gene_id, analysis_id, p_value, q_value_bh)]
+  ATLAS_FP <- group_long(AN)[, .(p90 = as.numeric(quantile(nlp(p_value, 30), 0.9, na.rm = TRUE))), by = group]
+  FP_MAT <- dcast(group_long(AN)[, .(score = max(nlp(p_value, 30))), by = .(mgi_gene_id, group)],
+                  mgi_gene_id ~ group, value.var = "score", fill = 0)
+  FP_STATS <- AN[, .(tests = .N, hits = sum(p_value < 0.05), best = max(nlp(p_value, 30))), by = mgi_gene_id]
+
+  # active data source in the running head
+  output$source_label <- renderText(sprintf("%s \u00b7 %s genes \u00b7 %s analyses",
+    ds$label, fmtn(uniqueN(AN$mgi_gene_id)), fmtn(nrow(AN))))
+  output$a_genes    <- renderText(fmtn(uniqueN(AN$mgi_gene_id)))
+  output$a_params   <- renderText(fmtn(uniqueN(AN$parameter_stable_id)))
+  output$a_analyses <- renderText(fmtn(nrow(AN)))
+  output$a_groups   <- renderText(fmtn(nrow(GROUPS)))
+  output$a_disease  <- renderText(fmtn(length(dis_genes)))
+  output$a_release  <- renderText(RELEASE)
+
+  find_proc <- AN[, .(n = .N, hits = sum(p_value < 0.05)), by = procedure_name][n >= 100][, rate := hits / n][order(-rate)]
+  find_gene <- AN[, .(n = .N, hits = sum(p_value < 0.05), best = min(p_value)), by = .(gene_symbol, mgi_gene_id)][order(-hits, best)]
+  output$o_insights <- renderUI({
+    np <- if (nrow(find_proc)) find_proc[1] else NULL
+    ng <- if (nrow(find_gene)) find_gene[1] else NULL
+    n_nom <- sum(AN$p_value < 0.05); n_fdr <- sum(AN$q_value_bh < 0.05, na.rm = TRUE)
+    div(class = "insight-row",
+      insight_card("01 \u00b7 Most affected procedure",
+        if (!is.null(np)) sprintf("<b>%s</b> \u2014 %.1f%% of %s analyses reach P < 0.05.",
+                                  esc(np$procedure_name), 100 * np$rate, fmtn(np$n)) else "\u2014",
+        "Procedures with at least 100 analyses; nominal threshold."),
+      insight_card("02 \u00b7 Broadest knockout",
+        if (!is.null(ng)) sprintf("<b><i>%s</i></b> alters %s of %s phenotypes tested (%.1f%%).",
+                                  esc(ng$gene_symbol), fmtn(ng$hits), fmtn(ng$n), 100 * ng$hits / ng$n) else "\u2014",
+        "Ranked by the number of nominal hits across the atlas."),
+      insight_card("03 \u00b7 Signal survives FDR control",
+        sprintf("<b>%s</b> of %s nominal hits retain BH q < 0.05 (%.1f%%).",
+                fmtn(n_fdr), fmtn(n_nom), if (n_nom > 0) 100 * n_fdr / n_nom else 0),
+        "Benjamini\u2013Hochberg across all analyses; FDR thresholds are available in the gene view."))
+  })
+
+  top_signals <- reactive({
+    x <- AN[!is.na(parameter_name) & !is.na(q_value_bh)][order(p_value)]
+    x <- x[seq_len(min(nrow(x), 10L))]
+    x[, tier := fifelse(q_value_bh < 1e-5, "Tier 1 · strong FDR",
+                 fifelse(q_value_bh < 0.05, "Tier 2 · FDR",
+                 fifelse(p_value < 0.01, "Tier 3 · strong nominal", "Tier 4 · nominal")))]
+    x[, tier_cls := fifelse(q_value_bh < 1e-5, "tier1",
+                    fifelse(q_value_bh < 0.05, "tier2",
+                    fifelse(p_value < 0.01, "tier3", "tier4")))]
+    x
+  })
+  output$t_signals <- renderDT({
+    x <- top_signals()
+    validate(need(nrow(x) > 0, "No phenotype results available."))
+    sig <- data.table(
+      Gene = sprintf("<i>%s</i>", esc(x$gene_symbol)),
+      Phenotype = esc(x$parameter_name),
+      Tier = sprintf("<span class='tier-badge %s'>%s</span>", x$tier_cls, esc(x$tier)),
+      `−log10 P` = sprintf("%.1f", nlp(x$p_value)),
+      `BH q` = vapply(x$q_value_bh, fmt_p, character(1)))
+    datatable(sig, rownames = FALSE, class = "compact stripe hover", escape = FALSE,
+      options = list(pageLength = 10, dom = "t", autoWidth = FALSE, ordering = FALSE,
+                     columnDefs = list(list(width = "14%", targets = 0), list(width = "42%", targets = 1),
+                                       list(width = "18%", targets = 2), list(width = "13%", targets = 3),
+                                       list(width = "13%", targets = 4),
+                                       list(className = "dt-left", targets = "_all"))))
+
+  })
+  output$dl_signals <- downloadHandler(
+    filename = function() sprintf("impc_group11_top_signals_%s.csv", RELEASE),
+    content = function(file) {
+      x <- top_signals()
+      out <- data.table(Gene = x$gene_symbol, `MGI ID` = x$mgi_gene_id, Phenotype = x$parameter_name,
+                        `Parameter ID` = x$parameter_stable_id, Procedure = x$procedure_name,
+                        P = x$p_value, `BH q` = x$q_value_bh, `Evidence tier` = x$tier,
+                        NegLog10P = nlp(x$p_value))
+      fwrite(out, file)
+    }
+  )
+
+  output$p_fdr <- renderPlotly({
+
+    x <- AN[, .(n = .N, nom = mean(p_value < 0.05), fdr = mean(q_value_bh < 0.05, na.rm = TRUE)), by = procedure_name][n >= 100]
+    validate(need(nrow(x) > 0, "Not enough analyses per procedure."))
+    x <- x[order(nom)][1:min(.N, 14)]
+    x[, proc := factor(procedure_name, levels = procedure_name)]
+    x[, tipn := sprintf("<b>%s</b><br>%s analyses<br>Nominal P < 0.05: %.1f%%<br>BH q < 0.05: %.1f%%",
+                        proc, fmtn(n), 100 * nom, 100 * fdr)]
+    plot_ly(x, height = 25 * nrow(x) + 95) |>
+      add_segments(x = ~100 * fdr, xend = ~100 * nom, y = ~proc, yend = ~proc,
+                   line = list(color = "#cfd6df", width = 3), hoverinfo = "skip", showlegend = FALSE) |>
+      add_markers(x = ~100 * nom, y = ~proc, text = ~tipn, hoverinfo = "text", name = "Nominal P < 0.05",
+                  marker = list(color = COL$ns, size = 9, line = list(color = "#ffffff", width = 1))) |>
+      add_markers(x = ~100 * fdr, y = ~proc, text = ~tipn, hoverinfo = "text", name = "BH q < 0.05",
+                  marker = list(color = COL$navy, size = 9, symbol = "diamond", line = list(color = "#ffffff", width = 1))) |>
+      finish(xaxis = axis_style("Share of analyses", ticksuffix = "%"), yaxis = axis_style(NULL, showgrid = FALSE),
+             legend = list(orientation = "h", x = 0, y = 1.04, font = list(size = 11)))
+  })
+  output$o_funnel <- renderPlotly({
+    stages <- data.table(
+      Stage = c("All analyses", "Nominal P < 0.05", "BH q < 0.05", "BH q < 0.01", "BH q < 0.001"),
+      Count = c(nrow(AN), sum(AN$p_value < 0.05), sum(AN$q_value_bh < 0.05, na.rm = TRUE),
+                sum(AN$q_value_bh < 0.01, na.rm = TRUE), sum(AN$q_value_bh < 0.001, na.rm = TRUE)))
+    validate(need(all(stages$Count > 0), "No evidence counts available."))
+    stages[, col := c(COL$ink2, COL$ns, COL$navy, COL$sig, "#7b1030")]
+    stages[, tip := sprintf("%s analyses · %.1f%% of all · %.1f%% of nominal", fmtn(Count),
+                            100 * Count / Count[1], 100 * Count / Count[2])]
+    plot_ly(stages, x = ~Count, y = ~Stage, type = "funnel", text = ~tip,
+            hovertemplate = "<b>%{y}</b><br>%{text}<extra></extra>",
+            textinfo = "value+percent initial", marker = list(color = ~col)) |>
+      finish(showlegend = FALSE, xaxis = axis_style("Analyses"), yaxis = axis_style(NULL, showgrid = FALSE))
+  })
 
   # ---- overview
   output$o_genes  <- renderText(fmtn(uniqueN(AN$mgi_gene_id)))
@@ -502,7 +802,7 @@ server <- function(input, output, session) {
                                                     colorbar = list(title = list(text = "hit rate", side = "top"), thickness = 8, len = 0.45))) |>
       add_markers(data = q4, x = ~tests, y = ~hits, text = ~gene_symbol, hoverinfo = "text",
                   marker = list(color = COL$sig, size = 11, line = list(color = "#fff", width = 1.5))) |>
-      add_annotations(data = q4, x = ~log10(tests), y = ~hits, text = ~paste0("<i>", gene_symbol, "</i>"), ax = -45,
+      add_annotations(data = q4, x = ~tests, y = ~hits, text = ~paste0("<i>", gene_symbol, "</i>"), ax = -45,
                       ay = rep(c(-20, 18, -32, 30, 0), length.out = nrow(q4)), arrowhead = 0, arrowwidth = 1,
                       arrowcolor = COL$ink2, font = list(size = 12)) |>
       finish(showlegend = FALSE, xaxis = axis_style("Phenotypes tested (log scale)", type = "log"),
@@ -536,6 +836,13 @@ server <- function(input, output, session) {
 
   # ---- parameter groups
   GA <- merge(GM, AN, by = "parameter_stable_id", allow.cartesian = TRUE)
+  output$g_groups <- renderText(uniqueN(GM$group_name))
+  output$g_params <- renderText(fmtn(uniqueN(GM[parameter_stable_id %in% AN$parameter_stable_id, parameter_stable_id])))
+  output$g_analyses <- renderText(fmtn(nrow(GA)))
+  output$g_topgrp <- renderText({
+    x <- GA[, .(n = .N, k = sum(p_value < 0.05)), by = group_name][n >= 50][, r := k / n][order(-r)]
+    if (nrow(x)) sprintf("%s (%.0f%%)", x$group_name[1], 100 * x$r[1]) else "\u2014"
+  })
   output$g_rate <- renderPlotly({
     x <- GA[, .(n = .N, k = sum(p_value < 0.05)), by = group_name][, r := k / n][order(r)]
     ci <- wilson(x$k, x$n); x[, `:=`(lo = ci[[1]], hi = ci[[2]])]
@@ -588,6 +895,10 @@ server <- function(input, output, session) {
 
   # ---- disease & homology
   DA <- EX$disease_all[in_impc_data == 1]
+  output$disease_genes_kpi <- renderText(fmtn(uniqueN(DA$mgi_gene_id)))
+  output$d_diseases <- renderText(fmtn(uniqueN(DA$doid)))
+  output$d_homologs <- renderText(fmtn(nrow(EX$homology_all)))
+  output$d_ident <- renderText(sprintf("%.1f%%", median(EX$homology_all$pct_identity, na.rm = TRUE)))
   output$d_top <- renderPlotly({
     x <- DA[, .(n = uniqueN(mgi_gene_id)), by = .(doid, disease_name)][order(-n)][1:15][order(n)]
     x[, d := factor(disease_name, levels = disease_name)]
@@ -613,8 +924,8 @@ server <- function(input, output, session) {
     h <- EX$homology_all[, ht := factor(sub("ortholog_", "", homology_type), levels = c("one2one", "one2many", "many2many"),
                                         labels = c("One-to-one", "One-to-many", "Many-to-many"))]
     plot_ly(h, x = ~ht, y = ~pct_identity, color = ~species_name, colors = c(COL$ns, COL$sig), type = "violin",
-            box = list(visible = TRUE), meanline = list(visible = FALSE), points = FALSE, spanmode = "hard") |>
-      layout(violinmode = "group") |>
+            box = list(visible = TRUE), meanline = list(visible = FALSE), points = FALSE, spanmode = "hard",
+            offsetgroup = ~species_name, alignmentgroup = ~species_name) |>
       finish(xaxis = axis_style(NULL, showgrid = FALSE), yaxis = axis_style("Sequence identity to mouse gene (%)", range = c(0, 100)),
              legend = list(orientation = "h", y = 1.08))
   })
@@ -708,7 +1019,7 @@ server <- function(input, output, session) {
     s <- comp_summary(); validate(need(nrow(s) > 0, "No comparison results."))
     s <- s[is.finite(best)]
     validate(need(nrow(s) > 0, "No finite comparison scores are available."))
-    w <- dcast(s, feature ~ gene_symbol, value.var = "best", fun.aggregate = max)
+    w <- dcast(s[is.finite(best)], feature ~ gene_symbol, value.var = "best", fun.aggregate = max, fill = 0)
     tx <- dcast(s, feature ~ gene_symbol, value.var = "significant", fun.aggregate = sum)
     nn <- dcast(s, feature ~ gene_symbol, value.var = "tested", fun.aggregate = sum)
     genes <- setdiff(names(w), "feature")
@@ -799,7 +1110,12 @@ server <- function(input, output, session) {
       finish(showlegend = FALSE,
              xaxis = axis_style("log2 odds ratio"), yaxis = axis_style(NULL, showgrid = FALSE),
              shapes = list(list(type = "line", x0 = 0, x1 = 0, y0 = 0, y1 = 1, yref = "paper",
-                                line = list(color = COL$ink2, dash = "dash", width = 1))))
+                                line = list(color = COL$ink2, dash = "dash", width = 1))),
+             annotations = list(list(x = 1, y = 1, xref = "paper", yref = "paper", xanchor = "right",
+                                     yanchor = "bottom", showarrow = FALSE,
+                                     text = sprintf("<span style='color:%s'>●</span> BH q < 0.05 &nbsp; <span style='color:%s'>●</span> nominal P < 0.05 &nbsp; <span style='color:%s'>●</span> not significant",
+                                                    COL$sig, COL$amber, COL$ns),
+                                     font = list(size = 10, color = COL$ink2))))
   })
   output$t_enrich <- renderDT({
     x <- enrich_summary(); validate(need(nrow(x) > 0, ""))
@@ -1078,14 +1394,21 @@ server <- function(input, output, session) {
   output$report_preview <- renderUI({
     r <- report_preview_data()
     x <- r$results
+    n_fdr <- if ("q_value_bh" %in% names(x)) sum(x$q_value_bh < 0.05, na.rm = TRUE) else NA_integer_
     tags$div(style = "line-height:1.5",
-      tags$h3(r$symbol),
-      tags$p(sprintf("%d phenotype tests; %d nominal hits at P < 0.05.",
-                     nrow(x), sum(x$p_value < 0.05))),
-      tags$p(sprintf("%d disease Ontology links; %d homolog records.",
+      div(class = "hero-kicker", paste0("Standalone report preview \u00b7 Data release ", RELEASE)),
+      tags$h3(style = "font-family:'Source Serif 4',Georgia,serif;margin:.1rem 0 .4rem", r$symbol),
+      tags$p(sprintf("%d phenotype tests; %d nominal hits at P < 0.05%s.",
+                     nrow(x), sum(x$p_value < 0.05),
+                     if (!is.na(n_fdr)) sprintf(", %d at BH q < 0.05", n_fdr) else "")),
+      tags$p(sprintf("%d Disease Ontology links; %d homolog records.",
                      uniqueN(r$disease$doid), nrow(r$homology))),
+      div(class = "kpi-row", style = "margin:.7rem 0",
+          div(class = "kpi", div(class = "kpi-label", "Tests"), div(class = "kpi-value", nrow(x))),
+          div(class = "kpi", div(class = "kpi-label", "P < 0.05"), div(class = "kpi-value", sum(x$p_value < 0.05))),
+          div(class = "kpi", div(class = "kpi-label", "Disease links"), div(class = "kpi-value", uniqueN(r$disease$doid)))),
       tags$strong("Top phenotypes"),
-      tags$ul(lapply(head(x[order(p_value), parameter_name], 8), tags$li)))
+      tags$ul(style = "padding-left:1.1rem", lapply(head(x[order(p_value), parameter_name], 8), tags$li)))
   })
   output$dl_report <- downloadHandler(
     function() {
@@ -1096,7 +1419,7 @@ server <- function(input, output, session) {
       r <- report_preview_data()
       x <- r$results[order(p_value)]
       top <- head(x[, .(Phenotype = parameter_name, Procedure = procedure_name,
-                        P = fmt_p(p_value), Life_stage = life_stage_name,
+                        P = fmt_p(p_value), `BH q` = fmt_p(q_value_bh), Life_stage = life_stage_name,
                         Allele = allele_symbol)], 100)
       disease <- r$disease[, .(Human_gene = human_symbol, Disease = disease_name, DOID = doid)]
       homology <- r$homology[, .(Species = species_name, Gene = homolog_gene_name,
@@ -1115,20 +1438,31 @@ server <- function(input, output, session) {
       }
       html <- paste0("<!doctype html><html><head><meta charset='utf-8'><title>",
                      html_escape(r$symbol), " IMPC report</title>",
-                     "<style>body{font-family:Arial,sans-serif;max-width:1100px;margin:32px auto;color:#14213d}",
-                     "h1,h2{color:#0039a6}table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 28px}",
-                     "th,td{border:1px solid #d9e1ec;padding:7px;text-align:left}th{background:#e8eef7}",
-                     ".summary{display:flex;gap:16px}.kpi{border:1px solid #d9e1ec;border-top:4px solid #0039a6;padding:12px;flex:1}",
+                     "<style>body{font-family:'Helvetica Neue',Arial,sans-serif;max-width:1100px;margin:36px auto;color:#0f1f33;line-height:1.45}",
+                     ".kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#b01e28;font-weight:700}",
+                     "h1{font-family:Georgia,serif;color:#0f1f33;margin:4px 0 2px;font-size:30px}",
+                     "h2{font-family:Georgia,serif;color:#0d3b66;margin:30px 0 6px;border-bottom:1px solid #d8dee7;padding-bottom:5px}",
+                     ".lede{color:#4a5b6e;margin:0 0 18px}table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0 26px}",
+                     "th,td{border:1px solid #d8dee7;padding:7px;text-align:left}th{background:#eef1f5;font-size:11px;letter-spacing:.04em;text-transform:uppercase}",
+                     ".summary{display:flex;gap:12px;margin:16px 0 8px}.kpi{border:1px solid #d8dee7;border-top:2px solid #0d3b66;padding:10px 14px;flex:1;font-size:12px;color:#4a5b6e}",
+                     ".kpi b{font-family:Georgia,serif;font-size:22px;color:#0f1f33;display:block;margin-bottom:2px}",
+                     ".note{font-size:11.5px;color:#6a7a8c;border-top:1px solid #d8dee7;margin-top:30px;padding-top:10px}",
                      "</style></head><body>",
+                     "<div class='kicker'>IMPC Group 11 \u00b7 Mouse Phenotype Atlas \u00b7 Data release ", RELEASE, "</div>",
                      "<h1>", html_escape(r$symbol), " knockout phenotype report</h1>",
+                     "<p class='lede'>Pre-analysed IMPC phenotyping results, Disease Ontology links and homolog records for the selected knockout.</p>",
                      "<div class='summary'><div class='kpi'><b>", nrow(x),
-                     "</b><br>Phenotype tests</div><div class='kpi'><b>", sum(x$p_value < 0.05),
-                     "</b><br>P &lt; 0.05 hits</div><div class='kpi'><b>", uniqueN(r$disease$doid),
-                     "</b><br>Disease links</div></div>",
+                     "</b>Phenotype tests</div><div class='kpi'><b>", sum(x$p_value < 0.05),
+                     "</b>P &lt; 0.05 hits</div><div class='kpi'><b>",
+                     sum(x$q_value_bh < 0.05, na.rm = TRUE),
+                     "</b>BH q &lt; 0.05 hits</div><div class='kpi'><b>", uniqueN(r$disease$doid),
+                     "</b>Disease links</div></div>",
                      "<h2>Top phenotype results</h2>", table_html(top),
                      "<h2>Disease Ontology links</h2>", table_html(disease),
                      "<h2>Homology</h2>", table_html(homology),
-                     "<p>Generated from the IMPC Group 11 dashboard snapshot.</p></body></html>")
+                     "<p class='note'>Generated from the IMPC Group 11 dashboard (data release ", RELEASE,
+                     "). Nominal P values are uncorrected; BH q values are Benjamini\u2013Hochberg adjusted across the full analysis set. ",
+                     "Source: github.com/Harshini-Suresha/IMPC-Group11-Data-Management.</p></body></html>")
       writeLines(html, file, useBytes = TRUE)
     })
 
@@ -1142,12 +1476,17 @@ server <- function(input, output, session) {
     x
   })
   is_fdr <- reactive(identical(input$thr1, "fdr"))
-  thr1 <- reactive(if (is_fdr()) { x <- gres(); s <- x[q_value_bh < 0.05, max(p_value)]; if (is.finite(s)) s * (1 + 1e-9) else 0 }
+  thr1 <- reactive(if (is_fdr()) { x <- gres(); s <- x[q_value_bh < 0.05, max(p_value)]; if (length(s) && is.finite(s)) s * (1 + 1e-9) else 0 }
                    else as.numeric(input$thr1))   # FDR: equivalent P cut-off for this gene
   sym  <- reactive(GENES[mgi_gene_id == input$gene, gene_symbol][1])
   gdis <- reactive(gene_disease(ds, input$gene))
   output$k_tested <- renderText(nrow(gres()))
   output$k_sig    <- renderText({ x <- gres(); sprintf("%d (%.0f%%)", sum(x$p_value < thr1()), 100 * mean(x$p_value < thr1())) })
+  output$k_fdr    <- renderText({
+    x <- gres(); q <- x$q_value_bh
+    if (!length(q) || all(is.na(q))) return("\u2014")
+    sprintf("%d (%.0f%%)", sum(q < 0.05, na.rm = TRUE), 100 * mean(q < 0.05, na.rm = TRUE))
+  })
   output$k_top    <- renderText({ x <- gres(); if (!nrow(x)) "–" else x[which.min(p_value), parameter_name] })
   output$k_dis    <- renderText(uniqueN(gdis()$doid))
 
@@ -1161,6 +1500,10 @@ server <- function(input, output, session) {
     x[, tip := sprintf("<b>%s</b><br>%s<br>P = %s<br>%s · %s", parameter_name, procedure_name, fmt_p(p_value),
                        life_stage_name, parameter_stable_id)]
     h <- max(380, 30 * length(ord) + 90)
+    tpos <- nlp(thr1())
+    ann <- if (is.finite(tpos) && tpos <= cap * 1.1)
+      list(list(x = tpos, y = 1, yref = "paper", text = sprintf("P = %s", fmt_p(thr1())), showarrow = FALSE,
+                xanchor = "left", xshift = 5, yanchor = "bottom", font = list(size = 10, color = COL$sig))) else list()
     plot_ly(height = h) |>
       add_markers(data = x[sig == FALSE], x = ~score, y = ~yj, text = ~tip, hoverinfo = "text",
                   marker = list(color = COL$ns, size = 8, opacity = 0.9), name = "Not significant") |>
@@ -1172,10 +1515,56 @@ server <- function(input, output, session) {
              xaxis = axis_style("−log10 P", range = c(-0.4, cap * 1.1)),
              yaxis = axis_style(NULL, tickvals = seq_along(ord), ticktext = ord, range = c(0.4, length(ord) + 0.6),
                                 showgrid = TRUE, gridcolor = "#eef2fd"),
-             shapes = list(list(type = "line", x0 = nlp(thr1()), x1 = nlp(thr1()), y0 = 0, y1 = 1, yref = "paper",
-                                line = list(color = COL$sig, dash = "dash", width = 1.2))))
+             shapes = list(list(type = "line", x0 = tpos, x1 = tpos, y0 = 0, y1 = 1, yref = "paper",
+                                line = list(color = COL$sig, dash = "dash", width = 1.2))),
+              annotations = ann)
+  })
+  output$p_gene_fingerprint <- renderPlotly({
+    validate(need(length(input$gene) > 0 && nzchar(input$gene), "Select a gene."))
+    g <- group_long(AN[mgi_gene_id == input$gene])
+    validate(need(nrow(g) > 0, "No parameter-group data for this knockout."))
+    fp <- g[, .(best = max(nlp(p_value, 30)), hits = sum(p_value < 0.05, na.rm = TRUE),
+                tested = .N, fdr = sum(q_value_bh < 0.05, na.rm = TRUE)), by = group]
+    fp <- merge(data.table(group = ATLAS_FP$group), fp, by = "group", all.x = TRUE)
+    fp[is.na(best), best := 0][is.na(hits), hits := 0][is.na(tested), tested := 0][is.na(fdr), fdr := 0]
+    fp <- merge(fp, ATLAS_FP, by = "group", all.x = TRUE)
+    setorder(fp, group)
+    fp[, tip := sprintf("<b>%s</b><br>best −log10 P %.1f<br>atlas p90 %.1f<br>%s/%s P < 0.05<br>%s BH q < 0.05",
+                        group, best, p90, hits, tested, fdr)]
+    fp[, ref_tip := sprintf("<b>%s</b><br>atlas 90th percentile −log10 P %.1f", group, p90)]
+    plot_ly(fp, type = "scatterpolar", mode = "lines+markers", r = ~best, theta = ~group, text = ~tip, hoverinfo = "text",
+            name = sym(), fill = "toself", line = list(color = COL$navy, width = 2),
+            marker = list(color = COL$navy, size = 5)) |>
+      add_trace(data = fp, type = "scatterpolar", mode = "lines", r = ~p90, theta = ~group, text = ~ref_tip,
+                hoverinfo = "text", name = "Atlas p90", fill = "none",
+                line = list(color = COL$sig, width = 1.5, dash = "dot"), inherit = FALSE) |>
+      finish(showlegend = TRUE,
+             polar = list(radialaxis = list(visible = TRUE, range = c(0, 30), tickfont = list(size = 10, color = COL$ink2)),
+                          angularaxis = list(tickfont = list(size = 10, color = COL$ink))),
+              legend = list(orientation = "h", x = 0, y = 1.12, font = list(size = 11)))
+  })
+  gene_neighbours <- reactive({
+    validate(need(length(input$gene) > 0 && nzchar(input$gene), "Select a gene."))
+    ids <- FP_MAT$mgi_gene_id
+    pos <- match(input$gene, ids)
+    validate(need(!is.na(pos), "No fingerprint for this knockout."))
+    mat <- as.matrix(FP_MAT[, -1])
+    sim <- suppressWarnings(cor(t(mat), as.numeric(mat[pos, ]), use = "pairwise.complete.obs", method = "pearson"))
+    sim[is.na(sim)] <- 0
+    keep <- setdiff(seq_along(ids), pos)
+    top <- keep[order(-sim[keep])][1:min(8, length(keep))]
+    idx <- match(ids[top], FP_STATS$mgi_gene_id)
+    data.table(Neighbour = GENES[match(ids[top], GENES$mgi_gene_id), gene_symbol],
+               Similarity = round(sim[top], 3), Tests = FP_STATS[idx, tests],
+               Hits = FP_STATS[idx, hits], `Best −log10 P` = round(FP_STATS[idx, best], 1))
+  })
+  output$t_gene_neighbours <- renderDT({
+    x <- gene_neighbours(); validate(need(nrow(x) > 0, ""))
+    dt(x, page = 8, dom = "tp")
   })
   output$t_top <- renderDT({
+
+
     x <- gres()[p_value < thr1()][order(p_value)][, .(Phenotype = parameter_name, Procedure = procedure_name, P = fmt_p(p_value),
                                                        q = fmt_p(q_value_bh))]
     dt(unique(x, by = c("Phenotype", "Procedure")), page = 12, dom = "tp")
@@ -1214,7 +1603,10 @@ server <- function(input, output, session) {
              yaxis = axis_style(NULL, tickfont = list(size = 11, color = COL$ink), showgrid = FALSE,
                                 categoryorder = "array", categoryarray = levels(top$gene)),
              shapes = list(list(type = "line", x0 = nlp(thr2()), x1 = nlp(thr2()), y0 = 0, y1 = 1, yref = "paper",
-                                line = list(color = COL$sig, dash = "dash", width = 1.2))))
+                                line = list(color = COL$sig, dash = "dash", width = 1.2))),
+             annotations = list(list(x = nlp(thr2()), y = 1, yref = "paper", text = sprintf("P = %s", fmt_p(thr2())),
+                                     showarrow = FALSE, xanchor = "left", xshift = 5, yanchor = "bottom",
+                                     font = list(size = 10, color = COL$sig))))
   })
   output$p_param_hist <- renderPlotly({
     x <- pres(); validate(need(nrow(x) > 0, ""))
@@ -1225,7 +1617,10 @@ server <- function(input, output, session) {
             hovertemplate = "−log10 P %{x:.2f}<br>%{y} knockouts<extra></extra>") |>
       finish(bargap = 0.02, xaxis = axis_style("−log10 P"), yaxis = axis_style("Knockouts"),
              shapes = list(list(type = "line", x0 = nlp(thr2()), x1 = nlp(thr2()), y0 = 0, y1 = 1, yref = "paper",
-                                line = list(color = COL$sig, width = 1.5))))
+                                line = list(color = COL$sig, width = 1.5))),
+             annotations = list(list(x = nlp(thr2()), y = 1, yref = "paper", text = sprintf("P = %s", fmt_p(thr2())),
+                                     showarrow = FALSE, xanchor = "left", xshift = 5, yanchor = "bottom",
+                                     font = list(size = 10, color = COL$sig))))
   })
   output$t_param <- renderDT(dt(pres()[order(p_value), .(Gene = gene_symbol, MGI = mgi_gene_id, Allele = allele_symbol,
                                                          P = p_value, `Life stage` = life_stage_name, Strain = strain_name)]) |> formatSignif("P", 3))
@@ -1239,6 +1634,10 @@ server <- function(input, output, session) {
     m
   })
   clu <- reactive(cluster_genes(mat(), input$k, input$meth, input$dist %||% "euclidean"))
+  output$kclu_genes <- renderText(fmtn(nrow(mat())))
+  output$kclu_feats <- renderText(fmtn(ncol(mat())))
+  output$kclu_k     <- renderText(length(unique(clu()$cluster)))
+  output$kclu_var   <- renderText(sprintf("%.1f%%", 100 * clu()$pca$sdev[1]^2 / sum(clu()$pca$sdev^2)))
   output$p_pca <- renderPlotly({
     m <- mat(); r <- clu(); pv <- round(100 * r$pca$sdev^2 / sum(r$pca$sdev^2), 1)
     d <- data.table(gene = rownames(m), PC1 = r$pca$x[, 1], PC2 = r$pca$x[, 2], cl = r$cluster)

@@ -21,6 +21,36 @@ test_that("global search returns filtered, clickable results", {
   })
 })
 
+test_that("overview publication outputs render", {
+  shiny::testServer(APP, {
+    expect_match(output$source_label, "genes")
+    expect_true(nzchar(paste(as.character(output$o_insights), collapse = "")))
+    expect_true(inherits(output$t_signals, "json"))
+    expect_true(inherits(output$p_fdr, "json"))
+    expect_true(inherits(output$o_funnel, "json"))
+    expect_match(output$a_release, "^[0-9]{4}\\.[0-9]{2}$")
+    expect_match(output$a_analyses, "^[0-9,]+$")
+    x <- top_signals()
+    expect_s3_class(x, "data.table")
+    expect_true(nrow(x) > 0 && nrow(x) <= 10)
+    expect_true(all(c("gene_symbol", "parameter_name", "p_value", "q_value_bh", "tier", "tier_cls") %in% names(x)))
+  })
+})
+
+test_that("gene evidence fingerprint renders", {
+  shiny::testServer(APP, {
+    session$setInputs(global_search = "Ifng", search_category = "gene", search_limit = 10)
+    gid <- search_results()[Category == "Gene", Identifier][1]
+    session$setInputs(gene = gid, thr1 = "0.05", grp1 = "", adult1 = FALSE, cap1 = 20)
+    expect_true(inherits(output$p_gene_fingerprint, "json"))
+    expect_true(inherits(output$t_gene_neighbours, "json"))
+    near <- gene_neighbours()
+    expect_s3_class(near, "data.table")
+    expect_true(nrow(near) > 0 && nrow(near) <= 8)
+    expect_true(all(abs(near$Similarity) <= 1))
+  })
+})
+
 test_that("network builds nodes, detail table and toggles disease links", {
   shiny::testServer(APP, {
     session$setInputs(global_search = "Ifng", search_category = "gene", search_limit = 10)

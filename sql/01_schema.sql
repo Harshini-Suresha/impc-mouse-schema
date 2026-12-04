@@ -1,18 +1,3 @@
--- =============================================================================
--- IMPC_Group11 : normalised (3NF) MySQL schema
--- Group 11 - Data Cleaning and Data Management (7BBG1003)
---
--- Domains
---   A. Experimental core : analysis (fact table) + gene, allele, strain,
---                          life_stage, parameter, procedure, lacZ
---   B. Parameter groups  : parameter_group, parameter_group_member (M:N)
---   C. Human disease     : human_gene, disease, human_gene_disease,
---                          mouse_human_ortholog, disease_model_genotype
---   D. Bespoke homology  : species, ensembl_gene, gene_ensembl_xref,
---                          homology_type, taxon, homology (species-generic)
---   E. Provenance        : duplicate_source_file, data_cleaning_log
--- =============================================================================
-
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW  IF EXISTS v_analysis_full, v_gene_disease, v_gene_homology, v_parameter_groups;
 DROP TABLE IF EXISTS data_cleaning_log, duplicate_source_file, homology, taxon, homology_type,
@@ -198,7 +183,6 @@ CREATE TABLE disease_model_genotype (
   CONSTRAINT fk_dmg_hgd FOREIGN KEY (hgnc_id, doid) REFERENCES human_gene_disease (hgnc_id, doid)
 ) ENGINE=InnoDB;
 
--- ------------------------------------------------- D. bespoke : homology -----
 CREATE TABLE species (
   species_id           TINYINT UNSIGNED NOT NULL,
   species_name         VARCHAR(50) NOT NULL,
@@ -249,7 +233,6 @@ CREATE TABLE homology (
   CONSTRAINT fk_hom_taxon  FOREIGN KEY (lca_taxon_id) REFERENCES taxon (taxon_id)
 ) ENGINE=InnoDB COMMENT='Ensembl (BioMart) homology, one row per mouse gene x homolog';
 
--- --------------------------------------------------------- E. provenance -----
 CREATE TABLE duplicate_source_file (
   source_file               VARCHAR(40) NOT NULL,
   analysis_id               CHAR(12)    NOT NULL,

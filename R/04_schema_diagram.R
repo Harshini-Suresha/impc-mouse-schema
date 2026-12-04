@@ -64,9 +64,8 @@ edges <- c("analysis:mgi_gene_id -> gene:mgi_gene_id", "analysis:allele_id -> al
            "homology:homology_type_id -> homology_type:homology_type_id",
            "homology:lca_taxon_id -> taxon:taxon_id",
            "duplicate_source_file:analysis_id -> analysis:analysis_id")
-dot <- paste0('digraph ER { graph [rankdir=LR, splines=true, nodesep=0.8, ranksep=1.3, fontname="Helvetica",
-  label="IMPC_Group11 schema   (blue: experimental core | yellow: parameter groups | red: disease | green: bespoke homology | grey: provenance)\\nArrows point from the FK column to the referenced PK column; crow foot = many side", labelloc=t, fontsize=16];
-  node [shape=plaintext, fontname="Helvetica", fontsize=11];
+dot <- paste0('digraph ER { graph [rankdir=LR, splines=true, nodesep=0.8, ranksep=1.3, fontname="Helvetica"];
+  node [shape=plaintext, fontname="Helvetica", fontsize=10];
   edge [arrowhead=normal, arrowtail=crow, dir=both, color="#566573", arrowsize=0.7, penwidth=0.8];\n',
   paste(nodes, collapse = "\n"), "\n", paste(edges, collapse = ";\n"), ";\n}")
 dir.create("docs", showWarnings = FALSE)
