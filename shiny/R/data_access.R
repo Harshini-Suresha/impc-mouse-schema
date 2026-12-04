@@ -6,22 +6,32 @@
 # =============================================================================
 suppressPackageStartupMessages({ library(DBI); library(data.table) })
 
-find_cnf <- function() {
-  cands <- c(Sys.getenv("IMPC_DB_CNF"), "db_config.cnf", "../db_config.cnf", "~/.my.cnf")
-  cands <- cands[nzchar(cands)]
-  hit <- cands[file.exists(cands)]
-  if (length(hit)) normalizePath(hit[1]) else NA_character_
-}
-
 open_data_source <- function() {
-  cnf <- find_cnf()
-  if (!is.na(cnf) && requireNamespace("RMariaDB", quietly = TRUE)) {
-    con <- tryCatch(dbConnect(RMariaDB::MariaDB(), default.file = cnf, group = "impc", bigint = "integer"),
-                    error = function(e) NULL)
-    if (!is.null(con) && dbExistsTable(con, "analysis"))
+  # Use Posit Cloud environment variables (set in the dashboard project) so that
+  # no local db_config.cnf is required.
+  user  <- Sys.getenv("DB_USER", "")
+  pw    <- if (user == "") "" else Sys.getenv("DB_PASSWORD", "")
+  host  <- Sys.getenv("DB_HOST", "127.0.0.1")
+  db    <- Sys.getenv("DB_NAME", "")
+
+  if (nzchar(user) && nzchar(db) && requireNamespace("RMariaDB", quietly = TRUE)) {
+    con <- tryCatch(
+      dbConnect(
+        RMariaDB::MariaDB(),
+        host = host,
+        user = user,
+        password = pw,
+        dbname = db
+      ),
+      error = function(e) NULL
+    )
+    if (!is.null(con) && dbExistsTable(con, "analysis")) {
       return(list(type = "mysql", con = con,
                   label = paste0("MySQL: ", dbGetQuery(con, "SELECT DATABASE() d")$d)))
+    }
   }
+
+  # Fall back to the bundled snapshot so the app always launches
   snap <- c("data/dashboard_snapshot.rds", "shiny/data/dashboard_snapshot.rds")
   snap <- snap[file.exists(snap)][1]
   if (is.na(snap)) stop("No database connection and no snapshot found.")
