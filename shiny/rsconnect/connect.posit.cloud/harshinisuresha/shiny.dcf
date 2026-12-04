@@ -1,0 +1,11 @@
+name: shiny
+title:
+username: harshinisuresha
+account: harshinisuresha
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a2418e-8925-166f-c801-f4d605cfd38c
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/harshinisuresha/content/01a2418e-8925-166f-c801-f4d605cfd38c
+version: 1
