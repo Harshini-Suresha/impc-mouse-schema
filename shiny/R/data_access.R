@@ -1,5 +1,7 @@
 # =============================================================================
 # Data access layer for the IMPC impc-mouse-schema dashboard.
+# Reads DB credentials from Posit Cloud environment variables (DB_USER, DB_PASSWORD, DB_HOST, DB_NAME).
+# No db_config.cnf is required.
 # Uses parameterised queries against the MySQL database when available and
 # falls back to a bundled snapshot (data/dashboard_snapshot.rds) otherwise, so
 # the app can always be launched from the GitHub repository.
