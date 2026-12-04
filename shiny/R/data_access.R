@@ -16,6 +16,8 @@ open_data_source <- function() {
   # Read credentials from Posit Cloud environment variables
   user  <- Sys.getenv("DB_USER", "")
   pw    <- if (user == "") "" else Sys.getenv("DB_PASSWORD", "")
+  # Treat empty/none/space as "no password"
+  pw    <- if (pw %in% c("", "none", " ")) "" else pw
   host  <- Sys.getenv("DB_HOST", "127.0.0.1")
   db    <- Sys.getenv("DB_NAME", "")
 
