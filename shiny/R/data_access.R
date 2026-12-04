@@ -7,6 +7,12 @@
 suppressPackageStartupMessages({ library(DBI); library(data.table) })
 
 open_data_source <- function() {
+  # Debug: show env‑var values (appears in Posit Cloud build log)
+  cat("DBG_USER  =", Sys.getenv("DB_USER", "NOT_SET"), "\n")
+  cat("DBG_PW    =", Sys.getenv("DB_PASSWORD", "NOT_SET"), "\n")
+  cat("DBG_HOST  =", Sys.getenv("DB_HOST", "NOT_SET"), "\n")
+  cat("DBG_NAME  =", Sys.getenv("DB_NAME", "NOT_SET"), "\n")
+
   # Read credentials from Posit Cloud environment variables
   user  <- Sys.getenv("DB_USER", "")
   pw    <- if (user == "") "" else Sys.getenv("DB_PASSWORD", "")
